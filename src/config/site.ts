@@ -10,19 +10,19 @@ export const SITE = {
 export const CATEGORIES = {
   trail_centre: {
     label: 'Trail Centre',
-    color: '#2b5b7a',
+    color: '#1e6b6b',
   },
   bike_park: {
     label: 'Bike Park',
-    color: '#b6422a',
+    color: '#b86b1b',
   },
   natural_epic: {
     label: 'Natural Epic',
-    color: '#234f32',
+    color: '#6b3d5c',
   },
   dirt_jumps_pumptrack: {
     label: 'Dirt Jumps / Pump Track',
-    color: '#1a1a18',
+    color: '#7a5230',
   },
 } as const;
 
