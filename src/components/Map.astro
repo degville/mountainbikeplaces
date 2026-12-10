@@ -1,0 +1,709 @@
+---
+import { CATEGORIES } from '../config/site';
+
+interface Props {
+  regionPrefix?: string;
+  initialCenter?: [number, number];
+  initialZoom?: number;
+}
+
+const {
+  regionPrefix = '',
+  initialCenter = [54.4, -3.0],
+  initialZoom = 6,
+} = Astro.props;
+
+const categoryEntries = Object.entries(CATEGORIES);
+
+const GRADE_FILTERS = [
+  { key: 'green', label: 'Greens', color: '#234f32' },
+  { key: 'blue', label: 'Blues', color: '#2b5b7a' },
+  { key: 'red', label: 'Reds', color: '#b6422a' },
+  { key: 'black', label: 'Blacks', color: '#1a1a18' },
+  { key: 'double_black', label: 'Blacks+', color: '#1a1a18' },
+] as const;
+---
+
+<section class="map-section" aria-label="Interactive trail map">
+  <div class="map-controls" role="region" aria-label="Map category filters">
+    <div class="filter-pills">
+      {
+        categoryEntries.map(([key, meta]) => (
+          <label class="filter-pill" data-category={key}>
+            <input type="checkbox" name="category" value={key} checked />
+            <span
+              class="swatch"
+              style={`background-color: ${meta.color};`}
+              aria-hidden="true"
+            />
+            <span>{meta.label}</span>
+          </label>
+        ))
+      }
+      <label class="filter-pill uplift-pill">
+        <input type="checkbox" id="filter-uplift" checked />
+        <span>Uplift</span>
+      </label>
+    </div>
+
+    <div class="map-status">
+      <button
+        type="button"
+        id="near-me-btn"
+        class="near-me-btn"
+        title="Center map on your current location"
+      >
+        Near me
+      </button>
+      <span id="visible-count">Loading places…</span>
+    </div>
+  </div>
+
+  <div
+    id="mtb-map"
+    class="map-canvas"
+    data-categories={JSON.stringify(CATEGORIES)}
+    data-region-prefix={regionPrefix}
+    data-center={JSON.stringify(initialCenter)}
+    data-zoom={initialZoom}
+  ></div>
+
+  <div
+    class="map-controls map-grade-controls"
+    role="region"
+    aria-label="Trail grade filters"
+  >
+    <div class="filter-pills">
+      <span class="grade-filter-label">Trail grades:</span>
+      {
+        GRADE_FILTERS.map((grade) => (
+          <label class="filter-pill">
+            <input type="checkbox" name="grade" value={grade.key} />
+            <span
+              class="swatch"
+              style={`background-color: ${grade.color};`}
+              aria-hidden="true"
+            />
+            <span>{grade.label}</span>
+          </label>
+        ))
+      }
+    </div>
+    <span class="grade-filter-hint">
+      Select grades to show trail counts next to each pin
+    </span>
+  </div>
+</section>
+
+<script>
+  import L from 'leaflet';
+  import 'leaflet/dist/leaflet.css';
+
+  interface TrailRoutes {
+    green?: number;
+    blue?: number;
+    red?: number;
+    black?: number;
+    double_black?: number;
+    pro_line?: boolean;
+  }
+
+  interface TrailFacilities {
+    uplift?: boolean;
+  }
+
+  interface MarkerProperties {
+    id: string;
+    name: string;
+    country: string;
+    region: string;
+    area: string | null;
+    category: string;
+    website: string | null;
+    routes: TrailRoutes | null;
+    facilities: TrailFacilities | null;
+    rating: number | null;
+    reviewCount: number;
+    url: string;
+  }
+
+  interface GeoJsonFeature {
+    type: 'Feature';
+    id: string;
+    geometry: {
+      type: 'Point';
+      coordinates: [number, number]; // [lon, lat]
+    };
+    properties: MarkerProperties;
+  }
+
+  interface GeoJsonCollection {
+    type: 'FeatureCollection';
+    features: GeoJsonFeature[];
+  }
+
+  interface CategoryMeta {
+    label: string;
+    color: string;
+  }
+
+  const mapEl = document.getElementById('mtb-map');
+  const countEl = document.getElementById('visible-count');
+  const nearMeBtn = document.getElementById('near-me-btn') as HTMLButtonElement | null;
+  const upliftCheckbox = document.getElementById(
+    'filter-uplift'
+  ) as HTMLInputElement | null;
+  const categoryCheckboxes = Array.from(
+    document.querySelectorAll<HTMLInputElement>('input[name="category"]')
+  );
+  const gradeCheckboxes = Array.from(
+    document.querySelectorAll<HTMLInputElement>('input[name="grade"]')
+  );
+
+  if (mapEl) {
+    const categories: Record<string, CategoryMeta> = JSON.parse(
+      mapEl.dataset.categories || '{}'
+    );
+    const regionPrefix = mapEl.dataset.regionPrefix || '';
+    const initialCenter: [number, number] = JSON.parse(
+      mapEl.dataset.center || '[54.4, -3.0]'
+    );
+    const initialZoom = Number(mapEl.dataset.zoom || '6');
+
+    const map = L.map(mapEl, {
+      center: initialCenter,
+      zoom: initialZoom,
+      minZoom: 3,
+      maxZoom: 17,
+    });
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      maxZoom: 19,
+    }).addTo(map);
+
+    const CATEGORY_SLUGS: Record<string, string> = {
+      bike_park: 'bike-park',
+      trail_centre: 'trail-centre',
+      natural_epic: 'natural-epic',
+      stay: 'stay',
+    };
+
+    const createPinIcon = (slug: string): L.Icon =>
+      L.icon({
+        iconUrl: `/images/markers/marker-${slug}.png`,
+        iconSize: [29, 40],
+        iconAnchor: [14, 40],
+        popupAnchor: [0, -38],
+      });
+
+    const createCountedPinIcon = (slug: string, count: number): L.DivIcon =>
+      L.divIcon({
+        className: 'counted-pin-wrapper',
+        html: `<div class="counted-pin">
+          <img src="/images/markers/marker-${slug}.png" alt="" width="29" height="40" />
+          <span class="pin-count">${count}</span>
+        </div>`,
+        iconSize: [29, 40],
+        iconAnchor: [14, 40],
+        popupAnchor: [0, -38],
+      });
+
+    const markerIcons: Record<string, L.Icon> = {
+      bike_park: createPinIcon('bike-park'),
+      trail_centre: createPinIcon('trail-centre'),
+      natural_epic: createPinIcon('natural-epic'),
+      stay: createPinIcon('stay'),
+      default: createPinIcon('default'),
+    };
+
+    const layerGroups: Record<string, L.LayerGroup> = {};
+    for (const key of Object.keys(categories)) {
+      layerGroups[key] = L.layerGroup().addTo(map);
+    }
+
+    let allFeatures: GeoJsonFeature[] = [];
+
+    function escapeHtml(str: string): string {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatLabel(value: string): string {
+      const last = value.split('/').pop() ?? value;
+      return last
+        .split(/[-_]/g)
+        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(' ');
+    }
+
+    function countSelectedGradeTrails(
+      routes: TrailRoutes | null,
+      selectedGrades: string[]
+    ): number {
+      if (!routes) return 0;
+      let total = 0;
+      for (const grade of selectedGrades) {
+        if (grade === 'green') total += routes.green ?? 0;
+        else if (grade === 'blue') total += routes.blue ?? 0;
+        else if (grade === 'red') total += routes.red ?? 0;
+        else if (grade === 'black') total += routes.black ?? 0;
+        else if (grade === 'double_black') {
+          total += (routes.double_black ?? 0) + (routes.pro_line ? 1 : 0);
+        }
+      }
+      return total;
+    }
+
+    function buildGradesHtml(routes: TrailRoutes | null): string {
+      if (!routes) return '';
+      const badges: string[] = [];
+      if (routes.green) badges.push(`<span class="grade grade-green">${routes.green}G</span>`);
+      if (routes.blue) badges.push(`<span class="grade grade-blue">${routes.blue}B</span>`);
+      if (routes.red) badges.push(`<span class="grade grade-red">${routes.red}R</span>`);
+      if (routes.black) badges.push(`<span class="grade grade-black">${routes.black}Bk</span>`);
+      if (routes.double_black) {
+        badges.push(`<span class="grade grade-dblack">${routes.double_black}Bk+</span>`);
+      }
+      if (routes.pro_line) badges.push(`<span class="grade grade-pro">Pro</span>`);
+      return badges.length ? `<div class="popup-grades">${badges.join('')}</div>` : '';
+    }
+
+    function buildPopupHtml(props: MarkerProperties): string {
+      const meta = categories[props.category] ?? {
+        label: props.category,
+        color: '#475569',
+      };
+      const upliftHtml = props.facilities?.uplift
+        ? '<span class="popup-tag">Uplift</span>'
+        : '';
+      const ratingHtml =
+        props.rating !== null
+          ? `<span class="popup-rating">★ ${props.rating.toFixed(1)}</span>`
+          : '';
+      const gradesHtml = buildGradesHtml(props.routes);
+      const locationText = props.area
+        ? `${formatLabel(props.area)} · ${formatLabel(props.region)}`
+        : formatLabel(props.region);
+      const websiteHtml = props.website
+        ? `<a href="${escapeHtml(props.website)}" target="_blank" rel="noopener noreferrer" class="popup-ext">Official site ↗</a>`
+        : '';
+
+      return `
+        <div class="trail-popup">
+          <div class="popup-meta">
+            <span class="popup-cat" style="background:${meta.color}">${escapeHtml(meta.label)}</span>
+            ${upliftHtml}
+            ${ratingHtml}
+          </div>
+          <h3 class="popup-title">${escapeHtml(props.name)}</h3>
+          <p class="popup-region">${escapeHtml(locationText)}</p>
+          ${gradesHtml}
+          <div class="popup-actions">
+            <a href="${escapeHtml(props.url)}" class="popup-link">Trail details &rarr;</a>
+            ${websiteHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMarkers(): void {
+      const activeCategories = new Set(
+        categoryCheckboxes.filter((cb) => cb.checked).map((cb) => cb.value)
+      );
+      const includeUplift = upliftCheckbox ? upliftCheckbox.checked : true;
+      const selectedGrades = gradeCheckboxes
+        .filter((cb) => cb.checked)
+        .map((cb) => cb.value);
+
+      for (const group of Object.values(layerGroups)) {
+        group.clearLayers();
+      }
+
+      let visibleCount = 0;
+
+      for (const feature of allFeatures) {
+        const props = feature.properties;
+        if (!activeCategories.has(props.category)) continue;
+        if (!includeUplift && props.facilities?.uplift) continue;
+
+        let gradeCount = 0;
+        if (selectedGrades.length > 0) {
+          gradeCount = countSelectedGradeTrails(props.routes, selectedGrades);
+          if (gradeCount === 0) continue;
+        }
+
+        const [lon, lat] = feature.geometry.coordinates;
+        const slug = CATEGORY_SLUGS[props.category] ?? 'default';
+        const icon =
+          selectedGrades.length > 0
+            ? createCountedPinIcon(slug, gradeCount)
+            : (markerIcons[props.category] ?? markerIcons.default);
+
+        const marker = L.marker([lat, lon], { icon });
+
+        marker.bindPopup(buildPopupHtml(props), { maxWidth: 280 });
+        const targetGroup = layerGroups[props.category];
+        if (targetGroup) {
+          marker.addTo(targetGroup);
+        } else {
+          marker.addTo(map);
+        }
+        visibleCount += 1;
+      }
+
+      if (countEl) {
+        countEl.textContent = `${visibleCount} ${visibleCount === 1 ? 'place' : 'places'} shown`;
+      }
+    }
+
+    fetch('/api/markers.json')
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json() as Promise<GeoJsonCollection>;
+      })
+      .then((geojson) => {
+        const features = geojson.features ?? [];
+        allFeatures = regionPrefix
+          ? features.filter(
+              (f) =>
+                f.properties.region === regionPrefix ||
+                f.properties.region.startsWith(`${regionPrefix}/`)
+            )
+          : features;
+
+        renderMarkers();
+
+        if (allFeatures.length > 0) {
+          const bounds = L.latLngBounds(
+            allFeatures.map((f) => [
+              f.geometry.coordinates[1],
+              f.geometry.coordinates[0],
+            ])
+          );
+          map.fitBounds(bounds, {
+            padding: [32, 32],
+            maxZoom: regionPrefix ? 9 : 7,
+          });
+        }
+      })
+      .catch((err) => {
+        console.error('Failed to load trail markers:', err);
+        if (countEl) {
+          countEl.textContent = 'Could not load trail markers';
+        }
+      });
+
+    for (const cb of categoryCheckboxes) {
+      cb.addEventListener('change', renderMarkers);
+    }
+    upliftCheckbox?.addEventListener('change', renderMarkers);
+    for (const cb of gradeCheckboxes) {
+      cb.addEventListener('change', renderMarkers);
+    }
+
+    let userLocationMarker: L.CircleMarker | null = null;
+    if (nearMeBtn) {
+      if (!('geolocation' in navigator)) {
+        nearMeBtn.hidden = true;
+      } else {
+        nearMeBtn.addEventListener('click', () => {
+          nearMeBtn.disabled = true;
+          nearMeBtn.textContent = 'Locating…';
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              const { latitude, longitude } = pos.coords;
+              if (userLocationMarker) {
+                userLocationMarker.setLatLng([latitude, longitude]);
+              } else {
+                userLocationMarker = L.circleMarker([latitude, longitude], {
+                  radius: 7,
+                  color: '#ffffff',
+                  weight: 2,
+                  fillColor: '#2b5b7a',
+                  fillOpacity: 1,
+                })
+                  .addTo(map)
+                  .bindPopup('<strong>Your location</strong>');
+              }
+              map.setView([latitude, longitude], 9);
+              nearMeBtn.disabled = false;
+              nearMeBtn.textContent = 'Near me';
+            },
+            () => {
+              nearMeBtn.disabled = false;
+              nearMeBtn.textContent = 'Location unavailable';
+              setTimeout(() => {
+                nearMeBtn.textContent = 'Near me';
+              }, 3000);
+            },
+            { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
+          );
+        });
+      }
+    }
+  }
+</script>
+
+<style>
+  .map-section {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .map-controls {
+    background: var(--surface-muted);
+    border-bottom: 1px solid var(--border);
+    padding: 0.6rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .map-grade-controls {
+    border-bottom: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .grade-filter-label {
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .grade-filter-hint {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.3rem 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.84rem;
+    font-weight: 400;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .filter-pill:hover {
+    border-color: var(--border-strong);
+  }
+
+  .filter-pill input {
+    margin: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 1px;
+    display: inline-block;
+  }
+
+  .uplift-pill {
+    background: var(--surface);
+  }
+
+  .map-status {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+
+  .near-me-btn {
+    padding: 0.25rem 0.65rem;
+    font-size: 0.82rem;
+    font-family: inherit;
+    font-weight: 500;
+    color: var(--link);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+
+  .near-me-btn:hover:not(:disabled) {
+    border-color: var(--link);
+    background: var(--surface-muted);
+  }
+
+  .near-me-btn:disabled {
+    opacity: 0.65;
+    cursor: wait;
+  }
+
+  .map-canvas {
+    width: 100%;
+    height: clamp(400px, 60vh, 640px);
+    z-index: 1;
+  }
+
+  :global(.counted-pin-wrapper) {
+    background: transparent;
+    border: none;
+  }
+
+  :global(.counted-pin) {
+    position: relative;
+    width: 29px;
+    height: 40px;
+  }
+
+  :global(.counted-pin img) {
+    display: block;
+    width: 29px;
+    height: 40px;
+  }
+
+  :global(.pin-count) {
+    position: absolute;
+    top: -5px;
+    right: -8px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    background: #1a1a18;
+    color: #f4f0e6;
+    border: 1.5px solid #f4f0e6;
+    border-radius: 999px;
+    font-family: 'Ubuntu', system-ui, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 15px;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+  }
+
+  :global(.trail-popup) {
+    font-family: 'Ubuntu', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+      sans-serif;
+    min-width: 210px;
+  }
+
+  :global(.popup-meta) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.35rem;
+  }
+
+  :global(.popup-cat) {
+    color: #ffffff;
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 0.12rem 0.4rem;
+    border-radius: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  :global(.popup-tag) {
+    background: #f7f7f7;
+    border: 1px solid #d9d9d9;
+    color: #111111;
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 0.1rem 0.38rem;
+    border-radius: 2px;
+  }
+
+  :global(.popup-rating) {
+    color: #111111;
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+
+  :global(.popup-title) {
+    margin: 0 0 0.15rem;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: #111111;
+  }
+
+  :global(.popup-region) {
+    margin: 0 0 0.5rem;
+    font-size: 0.82rem;
+    color: #555555;
+  }
+
+  :global(.popup-grades) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-bottom: 0.6rem;
+  }
+
+  :global(.grade) {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.1rem 0.35rem;
+    border-radius: 2px;
+    color: #ffffff;
+  }
+
+  :global(.grade-green) { background: #0e8420; }
+  :global(.grade-blue) { background: #0066cc; }
+  :global(.grade-red) { background: #c7162b; }
+  :global(.grade-black) { background: #262626; }
+  :global(.grade-dblack) { background: #111111; }
+  :global(.grade-pro) { background: #1a1a18; }
+
+  :global(.popup-actions) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-top: 0.45rem;
+    border-top: 1px solid #d9d9d9;
+  }
+
+  :global(.popup-link) {
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: #0066cc;
+    text-decoration: none;
+  }
+
+  :global(.popup-link:hover) {
+    text-decoration: underline;
+  }
+
+  :global(.popup-ext) {
+    font-size: 0.8rem;
+    color: #555555;
+    text-decoration: none;
+  }
+
+  :global(.popup-ext:hover) {
+    text-decoration: underline;
+  }
+</style>

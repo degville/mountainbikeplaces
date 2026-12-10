@@ -1,0 +1,993 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import OverviewMap from '../components/Map.astro';
+import TrailMap from '../components/TrailMap.astro';
+import ElevationProfile, { type ElevationTransect } from '../components/ElevationProfile.astro';
+import TrailCard from '../components/TrailCard.astro';
+import TrailDirectory from '../components/TrailDirectory.astro';
+import TrailGrades from '../components/TrailGrades.astro';
+import elevationData from '../../data/elevation.json';
+import ReviewCard from '../components/ReviewCard.astro';
+import ReviewBlock from '../components/ReviewBlock.astro';
+import { CATEGORIES, SITE } from '../config/site';
+import {
+  computeTrailRatings,
+  formatFacilities,
+  formatLabel,
+  getNearbyTrails,
+  getPopulatedRegions,
+  getRegionAncestors,
+  regionReviewsUrl,
+  regionUrl,
+  trailMatchesRegion,
+  trailReviewsUrl,
+  trailUrl,
+} from '../lib/trails';
+
+type PageProps =
+  | { kind: 'region'; region: CollectionEntry<'regions'> }
+  | { kind: 'region_reviews'; region: CollectionEntry<'regions'> }
+  | { kind: 'trail'; trail: CollectionEntry<'trails'> }
+  | { kind: 'trail_reviews'; trail: CollectionEntry<'trails'> };
+
+export async function getStaticPaths() {
+  const [regions, trails] = await Promise.all([
+    getCollection('regions'),
+    getCollection('trails'),
+  ]);
+
+  const paths: { params: { slug: string }; props: PageProps }[] = [];
+
+  for (const region of regions) {
+    const count = trails.filter((t) =>
+      trailMatchesRegion(t.data.region.id, region.id)
+    ).length;
+    if (count === 0) continue;
+
+    paths.push({
+      params: { slug: region.id },
+      props: { kind: 'region', region },
+    });
+    paths.push({
+      params: { slug: `${region.id}/reviews` },
+      props: { kind: 'region_reviews', region },
+    });
+  }
+
+  for (const trail of trails) {
+    const baseSlug = `${trail.data.region.id}/${trail.id}`;
+    paths.push({
+      params: { slug: baseSlug },
+      props: { kind: 'trail', trail },
+    });
+    paths.push({
+      params: { slug: `${baseSlug}/reviews` },
+      props: { kind: 'trail_reviews', trail },
+    });
+  }
+
+  return paths;
+}
+
+const props = Astro.props as PageProps;
+
+const [regions, trails, reviews, authors] = await Promise.all([
+  getCollection('regions'),
+  getCollection('trails'),
+  getCollection('reviews'),
+  getCollection('authors'),
+]);
+
+const regionMap = new Map(regions.map((r) => [r.id, r]));
+const trailMap = new Map(trails.map((t) => [t.id, t]));
+const authorMap = new Map(authors.map((a) => [a.id, a]));
+const ratings = computeTrailRatings(reviews);
+
+let pageTitle = SITE.title;
+let pageDescription = SITE.description;
+
+if (props.kind === 'region') {
+  pageTitle = `Mountain Bike Trails in ${props.region.data.title} — ${SITE.name}`;
+  pageDescription = props.region.data.description;
+} else if (props.kind === 'region_reviews') {
+  pageTitle = `Trail Reviews in ${props.region.data.title} — ${SITE.name}`;
+  pageDescription = `Curated rider reviews for mountain bike places in ${props.region.data.title}.`;
+} else if (props.kind === 'trail') {
+  pageTitle = `${props.trail.data.name} — ${SITE.name}`;
+} else {
+  pageTitle = `Reviews for ${props.trail.data.name} — ${SITE.name}`;
+}
+
+// Region-specific data
+const regionEntry =
+  props.kind === 'region' || props.kind === 'region_reviews'
+    ? props.region
+    : regionMap.get(props.trail.data.region.id);
+
+const ancestors = regionEntry
+  ? getRegionAncestors(regionEntry.id, regionMap)
+  : [];
+
+const childRegions =
+  props.kind === 'region'
+    ? getPopulatedRegions(
+        regions,
+        trails,
+        (r) => r.data.parent?.id === props.region.id
+      )
+    : [];
+
+const regionTrails =
+  props.kind === 'region' || props.kind === 'region_reviews'
+    ? trails
+        .filter((t) => trailMatchesRegion(t.data.region.id, props.region.id))
+        .sort((a, b) => a.data.name.localeCompare(b.data.name))
+    : [];
+
+const regionTrailIds = new Set(regionTrails.map((t) => t.id));
+const regionReviews =
+  props.kind === 'region' || props.kind === 'region_reviews'
+    ? reviews
+        .filter((r) => regionTrailIds.has(r.data.trail.id))
+        .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+    : [];
+
+const regionRender =
+  props.kind === 'region' ? await render(props.region) : null;
+
+// Trail-specific data
+const trailEntry =
+  props.kind === 'trail' || props.kind === 'trail_reviews'
+    ? props.trail
+    : undefined;
+const trailRender =
+  props.kind === 'trail' && trailEntry ? await render(trailEntry) : null;
+const trailReviews = trailEntry
+  ? reviews
+      .filter((r) => r.data.trail.id === trailEntry.id)
+      .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  : [];
+const MARKER_ICONS: Record<string, string> = {
+  bike_park: '/images/markers/marker-bike-park.png',
+  trail_centre: '/images/markers/marker-trail-centre.png',
+  natural_epic: '/images/markers/marker-natural-epic.png',
+  dirt_jumps_pumptrack: '/images/markers/marker-bike-park.png',
+};
+
+const trailRating = trailEntry ? ratings.get(trailEntry.id) : undefined;
+const trailElevation = trailEntry
+  ? (elevationData as Record<string, ElevationTransect>)[trailEntry.id]
+  : undefined;
+const trailFacilities = trailEntry
+  ? formatFacilities(trailEntry.data.facilities)
+  : [];
+const nearbyTrails = trailEntry ? getNearbyTrails(trailEntry, trails, 4) : [];
+---
+
+<Layout
+  title={pageTitle}
+  description={pageDescription}
+  fullHeight={props.kind === 'region'}
+>
+  {
+    props.kind === 'region' && (
+      <>
+        <section class="region-hero">
+          <div class="container">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="/">Home</a>
+              {ancestors.map((anc) => (
+                <>
+                  <span aria-hidden="true"> / </span>
+                  {anc.id === props.region.id ? (
+                    <span>{anc.data.title}</span>
+                  ) : (
+                    <a href={regionUrl(anc.id)}>{anc.data.title}</a>
+                  )}
+                </>
+              ))}
+            </nav>
+
+            <div class="region-title-row">
+              <h1>Mountain bike places in {props.region.data.title}</h1>
+              {props.region.data.iso_code && (
+                <span class="iso-badge">{props.region.data.iso_code}</span>
+              )}
+            </div>
+            <p class="region-lead">{props.region.data.description}</p>
+            {regionRender && (
+              <div class="region-prose">
+                <regionRender.Content />
+              </div>
+            )}
+          </div>
+        </section>
+
+        <OverviewMap
+          regionPrefix={props.region.id}
+          initialCenter={props.region.data.center}
+          initialZoom={props.region.data.zoom}
+        />
+
+        <div class="container region-content">
+          {childRegions.length > 0 && (
+            <section class="block" aria-label="Sub-regions">
+              <h2>Regions in {props.region.data.title}</h2>
+              <div class="subregion-grid">
+                {childRegions.map(({ region: child, count }) => (
+                  <a href={regionUrl(child.id)} class="subregion-card">
+                    <strong>{child.data.title}</strong>
+                    <span>{count} places</span>
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {regionReviews.length > 0 && (
+            <section class="block" aria-label="Region reviews">
+              <div class="section-header">
+                <h2>Latest reviews in {props.region.data.title}</h2>
+                <a href={regionReviewsUrl(props.region.id)} class="section-link">
+                  All {regionReviews.length} review(s) &rarr;
+                </a>
+              </div>
+              <div class="reviews-grid">
+                {regionReviews.slice(0, 3).map((review) => (
+                  <ReviewCard
+                    review={review}
+                    trail={trailMap.get(review.data.trail.id)}
+                    author={authorMap.get(review.data.author.id)}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
+
+          <section class="block" aria-label="Destinations in region">
+            <h2>
+              Destinations in {props.region.data.title} ({regionTrails.length})
+            </h2>
+            <TrailDirectory
+              trails={regionTrails}
+              ratings={ratings}
+              idPrefix={`region-${props.region.id}`}
+            />
+          </section>
+        </div>
+      </>
+    )
+  }
+
+  {
+    props.kind === 'region_reviews' && (
+      <div class="container page-pad">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          {ancestors.map((anc) => (
+            <>
+              <span aria-hidden="true"> / </span>
+              <a href={regionUrl(anc.id)}>{anc.data.title}</a>
+            </>
+          ))}
+          <span aria-hidden="true"> / </span>
+          <span>Reviews</span>
+        </nav>
+
+        <h1>Trail reviews in {props.region.data.title}</h1>
+        <p class="region-lead">
+          Curated, Git-reviewed ride reports for destinations across{' '}
+          {props.region.data.title}.
+        </p>
+
+        {regionReviews.length === 0 ? (
+          <p class="empty-state">
+            No reviews have been published for {props.region.data.title} yet.
+          </p>
+        ) : (
+          <div class="reviews-grid">
+            {regionReviews.map((review) => (
+              <ReviewCard
+                review={review}
+                trail={trailMap.get(review.data.trail.id)}
+                author={authorMap.get(review.data.author.id)}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  {
+    props.kind === 'trail' && trailEntry && (
+      <article class="trail-page">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          {ancestors.map((anc) => (
+            <>
+              <span aria-hidden="true"> / </span>
+              <a href={regionUrl(anc.id)}>{anc.data.title}</a>
+            </>
+          ))}
+          <span aria-hidden="true"> / </span>
+          <span>{trailEntry.data.name}</span>
+        </nav>
+
+        <header class="trail-header">
+          <div class="trail-title-wrap">
+            <img
+              src={MARKER_ICONS[trailEntry.data.category] ?? '/images/brand/logo-pin.png'}
+              alt=""
+              class="trail-header-pin"
+              width="23"
+              height="40"
+              aria-hidden="true"
+            />
+            <div>
+              <div class="badges">
+                <span
+                  class="cat-badge"
+                  style={`background:${CATEGORIES[trailEntry.data.category].color}`}
+                >
+                  {CATEGORIES[trailEntry.data.category].label}
+                </span>
+                {trailEntry.data.facilities?.uplift && (
+                  <span class="tag-badge">Uplift available</span>
+                )}
+                {trailRating && (
+                  <span class="rating-pill">
+                    ★ {trailRating.average.toFixed(1)} ({trailRating.count})
+                  </span>
+                )}
+              </div>
+              <h1>{trailEntry.data.name}</h1>
+              <p class="location">
+                {[
+                  trailEntry.data.area ? formatLabel(trailEntry.data.area) : null,
+                  regionEntry?.data.title,
+                  trailEntry.data.country,
+                  trailEntry.data.postcode,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </p>
+            </div>
+          </div>
+        </header>
+
+        {trailRender && (
+          <div class="trail-body">
+            <trailRender.Content />
+          </div>
+        )}
+
+        <TrailMap
+          lat={trailEntry.data.coordinates[0]}
+          lon={trailEntry.data.coordinates[1]}
+          name={trailEntry.data.name}
+        />
+
+        {trailElevation && (
+          <ElevationProfile
+            name={trailEntry.data.name}
+            data={trailElevation}
+          />
+        )}
+
+        <div class="info-grid">
+          {trailEntry.data.routes && (
+            <section class="info-card">
+              <h2>Trail grades</h2>
+              <ul class="grade-list">
+                {trailEntry.data.routes.green > 0 && (
+                  <li>
+                    <span class="dot green" /> Green: {trailEntry.data.routes.green}
+                  </li>
+                )}
+                {trailEntry.data.routes.blue > 0 && (
+                  <li>
+                    <span class="dot blue" /> Blue: {trailEntry.data.routes.blue}
+                  </li>
+                )}
+                {trailEntry.data.routes.red > 0 && (
+                  <li>
+                    <span class="dot red" /> Red: {trailEntry.data.routes.red}
+                  </li>
+                )}
+                {trailEntry.data.routes.black > 0 && (
+                  <li>
+                    <span class="dot black" /> Black: {trailEntry.data.routes.black}
+                  </li>
+                )}
+                {trailEntry.data.routes.double_black > 0 && (
+                  <li>
+                    <span class="dot dblack" /> Double Black:{' '}
+                    {trailEntry.data.routes.double_black}
+                  </li>
+                )}
+                {trailEntry.data.routes.pro_line && (
+                  <li>
+                    <span class="dot pro" /> Pro Line
+                  </li>
+                )}
+              </ul>
+            </section>
+          )}
+
+          <section class="info-card">
+            <h2>Location &amp; links</h2>
+            <p class="coords">
+              Coordinates:{' '}
+              <code>
+                {trailEntry.data.coordinates[0].toFixed(4)},{' '}
+                {trailEntry.data.coordinates[1].toFixed(4)}
+              </code>
+            </p>
+            <div class="links">
+              <a
+                href={`https://www.openstreetmap.org/?mlat=${trailEntry.data.coordinates[0]}&mlon=${trailEntry.data.coordinates[1]}#map=14/${trailEntry.data.coordinates[0]}/${trailEntry.data.coordinates[1]}&layers=Y`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open in OpenStreetMap (CyclOSM) ↗
+              </a>
+              {trailEntry.data.trail_map_url && (
+                <a
+                  href={trailEntry.data.trail_map_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Official Trail Map (PDF) ↗
+                </a>
+              )}
+              {trailEntry.data.website && (
+                <a
+                  href={trailEntry.data.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Official Website ↗
+                </a>
+              )}
+            </div>
+
+            {trailEntry.data.gpx_files && trailEntry.data.gpx_files.length > 0 && (
+              <div class="gpx-section">
+                <h3>GPX routes</h3>
+                <ul class="gpx-list">
+                  {trailEntry.data.gpx_files.map((gpx) => (
+                    <li>
+                      <a
+                        href={gpx.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {gpx.label} (.gpx) ↗
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </section>
+
+          {trailFacilities.length > 0 && (
+            <section class="info-card">
+              <h2>Facilities</h2>
+              <ul class="facility-list">
+                {trailFacilities.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+
+        {nearbyTrails.length > 0 && (
+          <section class="nearby-section" aria-label="Nearby places">
+            <h2>Nearby places</h2>
+            <div class="nearby-grid">
+              {nearbyTrails.map(({ trail: near, distanceKm }) => (
+                <a href={trailUrl(near)} class="nearby-card">
+                  <div class="nearby-top">
+                    <span
+                      class="nearby-cat"
+                      style={`color:${CATEGORIES[near.data.category].color}`}
+                    >
+                      {CATEGORIES[near.data.category].label}
+                    </span>
+                    <span
+                      class="nearby-dist"
+                      data-km={distanceKm}
+                      data-suffix=" away"
+                    >
+                      {distanceKm} km away
+                    </span>
+                  </div>
+                  <h3>{near.data.name}</h3>
+                  <TrailGrades routes={near.data.routes} />
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section id="reviews" class="trail-reviews">
+          <div class="section-header">
+            <h2>Rider reviews ({trailReviews.length})</h2>
+            {trailReviews.length > 0 && (
+              <a href={trailReviewsUrl(trailEntry)} class="section-link">
+                Dedicated reviews view &rarr;
+              </a>
+            )}
+          </div>
+          {trailReviews.length === 0 ? (
+            <p class="empty-state">
+              No curated reviews yet for {trailEntry.data.name}.{' '}
+              <a href="/contribute#write-review">Why not write your own?</a>
+            </p>
+          ) : (
+            trailReviews.map((review) => (
+              <ReviewBlock
+                review={review}
+                author={authorMap.get(review.data.author.id)}
+              />
+            ))
+          )}
+        </section>
+      </article>
+    )
+  }
+
+  {
+    props.kind === 'trail_reviews' && trailEntry && (
+      <div class="trail-page">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          {ancestors.map((anc) => (
+            <>
+              <span aria-hidden="true"> / </span>
+              <a href={regionUrl(anc.id)}>{anc.data.title}</a>
+            </>
+          ))}
+          <span aria-hidden="true"> / </span>
+          <a href={trailUrl(trailEntry)}>{trailEntry.data.name}</a>
+          <span aria-hidden="true"> / </span>
+          <span>Reviews</span>
+        </nav>
+
+        <h1>Reviews for {trailEntry.data.name}</h1>
+        <p class="region-lead">
+          <a href={trailUrl(trailEntry)} class="section-link">
+            &larr; Back to {trailEntry.data.name} overview
+          </a>
+        </p>
+
+        {trailReviews.length === 0 ? (
+          <p class="empty-state">
+            No curated reviews yet for {trailEntry.data.name}.{' '}
+            <a href="/contribute#write-review">Why not write your own?</a>
+          </p>
+        ) : (
+          trailReviews.map((review) => (
+            <ReviewBlock
+              review={review}
+              author={authorMap.get(review.data.author.id)}
+            />
+          ))
+        )}
+      </div>
+    )
+  }
+</Layout>
+
+<style>
+  .container {
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 1.25rem;
+  }
+
+  .page-pad {
+    padding-top: 1.5rem;
+    padding-bottom: 3rem;
+  }
+
+  .region-hero {
+    background: var(--surface);
+    padding: 1.75rem 0;
+  }
+
+  .region-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .region-title-row h1 {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 300;
+  }
+
+  .iso-badge {
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.15rem 0.45rem;
+    border-radius: var(--radius);
+  }
+
+  .region-lead {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    max-width: 72ch;
+  }
+
+  .region-prose {
+    margin-top: 0.5rem;
+    max-width: 72ch;
+  }
+
+  .region-content {
+    padding-bottom: 3rem;
+  }
+
+  .block {
+    margin-top: 2rem;
+  }
+
+  .block h2 {
+    margin: 0 0 1rem;
+    font-size: 1.35rem;
+  }
+
+  .subregion-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.85rem;
+  }
+
+  .subregion-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.85rem 1rem;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .subregion-card:hover {
+    background: var(--surface-muted);
+    border-color: var(--border-strong);
+  }
+
+  .subregion-card span {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .section-header h2 {
+    margin: 0;
+  }
+
+  .section-link {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .section-link:hover {
+    text-decoration: underline;
+  }
+
+  .trail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+
+  .reviews-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+  }
+
+  .trail-page {
+    max-width: 860px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+  }
+
+  .breadcrumb {
+    margin-bottom: 1rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  .breadcrumb a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .breadcrumb a:hover {
+    text-decoration: underline;
+  }
+
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .cat-badge {
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.15rem 0.5rem;
+    border-radius: var(--radius);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .tag-badge {
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 0.72rem;
+    font-weight: 500;
+    padding: 0.15rem 0.5rem;
+    border-radius: var(--radius);
+  }
+
+  .rating-pill {
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.15rem 0.5rem;
+    border-radius: var(--radius);
+  }
+
+  .trail-title-wrap {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+  }
+
+  .trail-header-pin {
+    display: block;
+    width: 28px;
+    height: auto;
+    margin-top: 0.2rem;
+    flex-shrink: 0;
+  }
+
+  .trail-header h1 {
+    margin: 0 0 0.35rem;
+    font-size: 2.1rem;
+    font-weight: 300;
+    line-height: 1.2;
+  }
+
+  .location {
+    margin: 0 0 1.5rem;
+    color: var(--muted);
+  }
+
+  .trail-body {
+    font-size: 1.05rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.15rem;
+  }
+
+  .info-card h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.05rem;
+  }
+
+  .grade-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .grade-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.95rem;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .dot.green { background: #15803d; }
+  .dot.blue { background: #2563eb; }
+  .dot.red { background: #dc2626; }
+  .dot.black { background: #1e293b; }
+  .dot.dblack { background: #0f172a; }
+  .dot.pro { background: #7c3aed; }
+
+  .coords {
+    margin: 0 0 0.75rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .links a,
+  .gpx-list a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+  }
+
+  .links a:hover,
+  .gpx-list a:hover {
+    text-decoration: underline;
+  }
+
+  .gpx-section {
+    margin-top: 1rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .gpx-section h3 {
+    margin: 0 0 0.45rem;
+    font-size: 0.92rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  .gpx-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .facility-list {
+    margin: 0;
+    padding-left: 1.15rem;
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.94rem;
+  }
+
+  .nearby-section {
+    margin-top: 2rem;
+  }
+
+  .nearby-section h2 {
+    margin: 0 0 0.85rem;
+    font-size: 1.35rem;
+  }
+
+  .nearby-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 0.85rem;
+  }
+
+  .nearby-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.9rem;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .nearby-card:hover {
+    background: var(--surface-muted);
+    border-color: var(--border-strong);
+  }
+
+  .nearby-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .nearby-cat {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .nearby-dist {
+    font-size: 0.78rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .nearby-card h3 {
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 500;
+    color: var(--link);
+  }
+
+  .nearby-card:hover h3 {
+    text-decoration: underline;
+  }
+
+  .trail-reviews {
+    margin-top: 2rem;
+  }
+
+  .empty-state {
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.15rem;
+  }
+
+  .empty-state a {
+    color: var(--link);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .empty-state a:hover {
+    text-decoration: underline;
+  }
+</style>

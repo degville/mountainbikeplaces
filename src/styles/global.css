@@ -1,0 +1,14 @@
+:root {
+  /* Core Woodblock Surfaces & Ink */
+  --color-ink: #1a1a18;            /* Primary woodblock charcoal ink */
+  --color-ink-muted: #4a4a44;      /* Secondary body / metadata text */
+  --color-parchment: #f4f0e6;      /* Primary warm paper background */
+  --color-parchment-alt: #eae4d5;  /* Cards, subtle surface dividers */
+  --color-charcoal-bg: #1c1e1b;    /* Dark mode / footer / banner surface */
+
+  /* Block-Print Category Ink Accents (match Leaflet pins) */
+  --color-bike-park: #b6422a;      /* Woodblock Rust / Terracotta */
+  --color-trail-centre: #2b5b7a;   /* Woodblock Slate Indigo */
+  --color-natural-epic: #234f32;   /* Woodblock Pine Green */
+  --color-stay: #b37a1e;           /* Woodblock Warm Ochre */
+}

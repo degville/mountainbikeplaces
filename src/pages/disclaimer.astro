@@ -1,0 +1,125 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SITE } from '../config/site';
+---
+
+<Layout title={`Disclaimer — ${SITE.name}`} description={`Safety and accuracy disclaimer for ${SITE.name}.`}>
+  <article class="disclaimer-page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">&larr; Back to map</a>
+    </nav>
+
+    <h1>Disclaimer</h1>
+    <p class="lead">
+      We want you to have a safe, enjoyable time out on the trails. Please read
+      this short note before heading out.
+    </p>
+
+    <section class="disclaimer-card">
+      <h2>Informational &amp; educational use only</h2>
+      <p>
+        All trail listings, maps, route grades, GPX links, reviews, and other
+        details on <strong>{SITE.name}</strong> are provided purely for general
+        informational and educational purposes.
+      </p>
+
+      <h2>Provided “as-is” — no guarantees</h2>
+      <p>
+        All information is presented “as-is” with no guarantees regarding
+        accuracy, completeness, safety, current trail conditions, access rights,
+        or route validity. Forestry operations, weather, land access, and trail
+        layouts can change without notice. Always check official trail centre
+        notices, local signage, and weather conditions before riding, and choose
+        routes suited to your bike and ability.
+      </p>
+
+      <h2>Limitation of liability</h2>
+      <p>
+        Mountain biking carries inherent risks. To the fullest extent permitted
+        by law, <strong>{SITE.name}</strong> and its contributors accept no
+        responsibility or liability for any death, injury, illness, loss, or
+        property damage resulting from the use of, or reliance on, any data,
+        maps, GPX files, reviews, or external links provided on this site.
+      </p>
+
+      <h2>External links &amp; map data</h2>
+      <p>
+        This site links to third-party websites, official trail centre PDF
+        maps, and external GPX files for convenience. We do not host, control,
+        verify, or endorse external content and are not responsible for its
+        availability or accuracy. Interactive maps use public map data from{' '}
+        <a
+          href="https://www.openstreetmap.org/copyright"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          OpenStreetMap contributors
+        </a>{' '}
+        and{' '}
+        <a
+          href="https://www.cyclosm.org/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          CyclOSM
+        </a>
+        .
+      </p>
+    </section>
+  </article>
+</Layout>
+
+<style>
+  .disclaimer-page {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+  }
+
+  .breadcrumb {
+    margin-bottom: 1rem;
+  }
+
+  .breadcrumb a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.925rem;
+  }
+
+  .breadcrumb a:hover {
+    text-decoration: underline;
+  }
+
+  h1 {
+    margin: 0 0 0.5rem;
+    font-size: 2rem;
+  }
+
+  .lead {
+    margin: 0 0 1.5rem;
+    color: var(--muted);
+    font-size: 1.05rem;
+  }
+
+  .disclaimer-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+  }
+
+  .disclaimer-card h2 {
+    margin: 1.25rem 0 0.45rem;
+    font-size: 1.1rem;
+  }
+
+  .disclaimer-card h2:first-child {
+    margin-top: 0;
+  }
+
+  .disclaimer-card p {
+    margin: 0;
+    line-height: 1.65;
+  }
+</style>

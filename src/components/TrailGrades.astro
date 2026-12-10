@@ -1,0 +1,65 @@
+---
+interface TrailRoutes {
+  green?: number;
+  blue?: number;
+  red?: number;
+  black?: number;
+  double_black?: number;
+  pro_line?: boolean;
+}
+
+interface Props {
+  routes?: TrailRoutes | null;
+}
+
+const { routes } = Astro.props;
+
+const hasAny =
+  routes &&
+  ((routes.green ?? 0) > 0 ||
+    (routes.blue ?? 0) > 0 ||
+    (routes.red ?? 0) > 0 ||
+    (routes.black ?? 0) > 0 ||
+    (routes.double_black ?? 0) > 0 ||
+    Boolean(routes.pro_line));
+---
+
+{
+  hasAny && routes && (
+    <div class="card-grades" aria-label="Trail grades">
+      {routes.green ? <span class="grade grade-green">{routes.green}G</span> : null}
+      {routes.blue ? <span class="grade grade-blue">{routes.blue}B</span> : null}
+      {routes.red ? <span class="grade grade-red">{routes.red}R</span> : null}
+      {routes.black ? <span class="grade grade-black">{routes.black}Bk</span> : null}
+      {routes.double_black ? (
+        <span class="grade grade-dblack">{routes.double_black}Bk+</span>
+      ) : null}
+      {routes.pro_line ? <span class="grade grade-pro">Pro</span> : null}
+    </div>
+  )
+}
+
+<style>
+  .card-grades {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-top: 0.45rem;
+  }
+
+  .grade {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.1rem 0.35rem;
+    border-radius: 2px;
+    color: #ffffff;
+    line-height: 1.3;
+  }
+
+  .grade-green { background: #0e8420; }
+  .grade-blue { background: #0066cc; }
+  .grade-red { background: #c7162b; }
+  .grade-black { background: #262626; }
+  .grade-dblack { background: #111111; }
+  .grade-pro { background: #1a1a18; }
+</style>

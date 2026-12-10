@@ -1,0 +1,121 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import TrailGrades from './TrailGrades.astro';
+import { CATEGORIES } from '../config/site';
+import { formatLabel, trailUrl, type RatingStats } from '../lib/trails';
+
+interface Props {
+  trail: CollectionEntry<'trails'>;
+  rating?: RatingStats;
+}
+
+const { trail, rating } = Astro.props;
+const cat = CATEGORIES[trail.data.category];
+const locationLabel = trail.data.area
+  ? `${formatLabel(trail.data.area)} · ${formatLabel(trail.data.region.id)}`
+  : formatLabel(trail.data.region.id);
+---
+
+<a
+  href={trailUrl(trail)}
+  class="trail-card"
+  style={`border-top-color: ${cat.color};`}
+>
+  <div class="card-top">
+    <span class="cat-label" style={`color:${cat.color}`}>
+      {cat.label}
+    </span>
+    <span class="card-meta-right">
+      {trail.data.facilities?.uplift && <span class="uplift-tag">Uplift</span>}
+      {
+        rating && (
+          <span class="rating-tag" title={`${rating.count} review(s)`}>
+            ★ {rating.average.toFixed(1)}
+          </span>
+        )
+      }
+    </span>
+  </div>
+  <h3>{trail.data.name}</h3>
+  <TrailGrades routes={trail.data.routes} />
+  <p class="region">{locationLabel}</p>
+</a>
+
+<style>
+  .trail-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top-width: 3px;
+    border-radius: var(--radius);
+    padding: 1rem;
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.12s ease, background-color 0.12s ease;
+  }
+
+  .trail-card:hover {
+    background: var(--surface-muted);
+    border-color: var(--border-strong);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .cat-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .card-meta-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .uplift-tag {
+    background: var(--tint-rust);
+    border: 1px solid transparent;
+    color: var(--accent-rust);
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.08rem 0.4rem;
+    border-radius: var(--radius);
+  }
+
+  .rating-tag {
+    background: var(--tint-ochre);
+    color: var(--tint-ochre-text);
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 0.08rem 0.4rem;
+    border-radius: var(--radius);
+  }
+
+  .trail-card h3 {
+    margin: 0 0 0.25rem;
+    font-size: 1.05rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--link);
+  }
+
+  .trail-card:hover h3 {
+    text-decoration: underline;
+  }
+
+  .region {
+    margin: auto 0 0;
+    padding-top: 0.35rem;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+</style>

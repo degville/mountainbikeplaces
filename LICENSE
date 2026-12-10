@@ -1,0 +1,29 @@
+# License — mountainbikeplaces.com
+
+This repository uses a dual-licensing model separating software code from
+editorial content, trail data, and brand artwork:
+
+## 1. Software & Code — GNU AGPL-3.0
+All source code (`src/pages/`, `src/components/`, `src/layouts/`, `src/lib/`,
+`src/styles/`, `src/config/`, `scripts/`, `astro.config.mjs`) is licensed under
+the **GNU Affero General Public License v3.0 (AGPL-3.0)**.
+
+Full text: https://www.gnu.org/licenses/agpl-3.0.txt
+
+## 2. Content, Trail Data & Artwork — CC BY-NC-SA 4.0
+All trail listings, region descriptions, curated reviews, author profiles,
+elevation data, and custom brand/marker artwork (`src/content/`, `data/`,
+`public/images/`, `BRAND.md`) are licensed under the **Creative Commons
+Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)**
+license.
+
+Full text: https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+You are free to share and adapt the non-code material for non-commercial
+purposes, provided you give appropriate credit and distribute adaptations under
+the same license.
+
+## 3. Third-Party Map Data
+Interactive maps display public map tiles and data from OpenStreetMap
+contributors (ODbL) and CyclOSM, and terrain elevation transects derived from
+Copernicus DEM via Open-Meteo.

@@ -1,0 +1,154 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { authorUrl, trailUrl } from '../lib/trails';
+
+interface Props {
+  review: CollectionEntry<'reviews'>;
+  trail?: CollectionEntry<'trails'>;
+  author?: CollectionEntry<'authors'>;
+}
+
+const { review, trail, author } = Astro.props;
+const formattedDate = review.data.date.toLocaleDateString('en-GB', {
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+});
+---
+
+<article class="review-summary-card">
+  <div class="review-card-top">
+    <span class="rating-text">★ {review.data.rating.toFixed(1)} / 5</span>
+    <time datetime={review.data.date.toISOString()}>{formattedDate}</time>
+  </div>
+  {
+    trail && (
+      <p class="review-trail-name">
+        <a href={trailUrl(trail)}>{trail.data.name}</a>
+      </p>
+    )
+  }
+  <h3>
+    <a href={trail ? `${trailUrl(trail)}#review-${review.id}` : '#'}>
+      {review.data.title}
+    </a>
+  </h3>
+  <p class="review-excerpt">{review.data.summary}</p>
+  {
+    author && (
+      <p class="review-author">
+        {author.data.avatar && (
+          <img
+            src={author.data.avatar}
+            alt={author.data.name}
+            class="review-author-avatar"
+            width="22"
+            height="22"
+          />
+        )}
+        <span>
+          By <a href={authorUrl(author.id)}>{author.data.name}</a>
+        </span>
+      </p>
+    )
+  }
+</article>
+
+<style>
+  .review-summary-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.15rem;
+  }
+
+  .review-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.55rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .rating-text {
+    background: var(--tint-ochre);
+    color: var(--tint-ochre-text);
+    font-weight: 600;
+    padding: 0.1rem 0.45rem;
+    border-radius: var(--radius);
+  }
+
+  .review-trail-name {
+    margin: 0 0 0.25rem;
+    font-size: 0.74rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .review-trail-name a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .review-trail-name a:hover {
+    color: var(--text);
+    text-decoration: underline;
+  }
+
+  .review-summary-card h3 {
+    margin: 0 0 0.45rem;
+    font-size: 1.05rem;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+
+  .review-summary-card h3 a {
+    color: var(--link);
+    text-decoration: none;
+  }
+
+  .review-summary-card h3 a:hover {
+    text-decoration: underline;
+  }
+
+  .review-excerpt {
+    margin: 0 0 0.85rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .review-author {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: auto 0 0;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .review-author-avatar {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--border-strong);
+    flex-shrink: 0;
+  }
+
+  .review-author a {
+    color: var(--text);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .review-author a:hover {
+    text-decoration: underline;
+  }
+</style>

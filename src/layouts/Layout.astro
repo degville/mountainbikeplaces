@@ -1,0 +1,469 @@
+---
+import '../styles/global.css';
+import { SITE } from '../config/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  fullHeight?: boolean;
+}
+
+const {
+  title = SITE.title,
+  description = SITE.description,
+  fullHeight = false,
+} = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, SITE.url).toString();
+const ogImageUrl = new URL('/images/brand/logo-dark-banner.png', SITE.url).toString();
+---
+
+<!doctype html>
+<html lang="en" data-theme="light" data-unit="metric">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f4f0e6" />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <title>{title}</title>
+    <script is:inline>
+      (function () {
+        var saved = localStorage.getItem('theme');
+        document.documentElement.dataset.theme = saved === 'dark' ? 'dark' : 'light';
+        var savedUnit = localStorage.getItem('unit');
+        document.documentElement.dataset.unit = savedUnit === 'imperial' ? 'imperial' : 'metric';
+      })();
+    </script>
+  </head>
+  <body class:list={[{ 'full-height': fullHeight }]}>
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="/" class="header-brand" aria-label="MountainBikePlaces.com Home">
+          <img
+            src="/images/brand/logo-lockup-horizontal.png"
+            alt="Mountain Bike Places"
+            class="wordmark-dark"
+            height="36"
+          />
+          <img
+            src="/images/brand/logo-lockup-horizontal-light.png"
+            alt="Mountain Bike Places"
+            class="wordmark-light"
+            height="36"
+          />
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="/">Map</a>
+          <a href="/europe/uk/reviews">Reviews</a>
+          <a href="/#directory">Directory</a>
+          <a href="/about">About</a>
+          <div class="nav-controls">
+            <button
+              type="button"
+              id="unit-toggle"
+              class="theme-toggle"
+              aria-label="Toggle metric and imperial units"
+              title="Switch between km/m and mi/ft"
+            >
+              <span class="unit-to-imperial">km/m</span>
+              <span class="unit-to-metric">mi/ft</span>
+            </button>
+            <button
+              type="button"
+              id="theme-toggle"
+              class="theme-toggle"
+              aria-label="Toggle dark mode"
+              title="Switch light / dark theme"
+            >
+              <span class="toggle-to-dark">Dark</span>
+              <span class="toggle-to-light">Light</span>
+            </button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main class:list={[{ 'main-full': fullHeight }]}>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <img
+          src="/images/brand/logo-badge.png"
+          alt="MountainBikePlaces.com Est. 2026"
+          class="footer-badge badge-dark"
+          width="56"
+          height="57"
+        />
+        <img
+          src="/images/brand/logo-badge-light.png"
+          alt="MountainBikePlaces.com Est. 2026"
+          class="footer-badge badge-light"
+          width="56"
+          height="57"
+        />
+        <div class="footer-copy">
+          <p class="footer-disclaimer">
+            Ride safe. <a href="/contribute">Contributions welcome</a>. Site and
+            its data for educational and informational purposes only.{' '}
+            <a href="/disclaimer">Full disclaimer</a>.
+          </p>
+          <p class="footer-license">
+            &copy; {new Date().getFullYear()} {SITE.name} &middot; Code:{' '}
+            <a
+              href="https://www.gnu.org/licenses/agpl-3.0.html"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              AGPL-3.0
+            </a>{' '}
+            &middot; Content &amp; artwork:{' '}
+            <a
+              href="https://creativecommons.org/licenses/by-nc-sa/4.0/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              CC BY-NC-SA 4.0
+            </a>
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const btn = document.getElementById('theme-toggle');
+      btn?.addEventListener('click', () => {
+        const next =
+          document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        localStorage.setItem('theme', next);
+      });
+
+      function applyUnits(): void {
+        const imperial = document.documentElement.dataset.unit === 'imperial';
+
+        for (const el of document.querySelectorAll<HTMLElement>('[data-m]')) {
+          const m = Number(el.dataset.m);
+          if (Number.isNaN(m)) continue;
+          const prefix = el.dataset.prefix ?? '';
+          const suffix = el.dataset.suffix ?? '';
+          const value = imperial
+            ? `${Math.round(m * 3.28084)} ft`
+            : `${m} m`;
+          el.textContent = `${prefix}${value}${suffix}`;
+        }
+
+        for (const el of document.querySelectorAll<HTMLElement>('[data-km]')) {
+          const km = Number(el.dataset.km);
+          if (Number.isNaN(km)) continue;
+          const prefix = el.dataset.prefix ?? '';
+          const suffix = el.dataset.suffix ?? '';
+          if (imperial) {
+            const mi = km * 0.621371;
+            const formatted = Math.abs(mi) < 10 ? mi.toFixed(1).replace(/\.0$/, '') : String(Math.round(mi));
+            el.textContent = `${prefix}${formatted} mi${suffix}`;
+          } else {
+            el.textContent = `${prefix}${km} km${suffix}`;
+          }
+        }
+      }
+
+      applyUnits();
+
+      const unitBtn = document.getElementById('unit-toggle');
+      unitBtn?.addEventListener('click', () => {
+        const next =
+          document.documentElement.dataset.unit === 'imperial'
+            ? 'metric'
+            : 'imperial';
+        document.documentElement.dataset.unit = next;
+        localStorage.setItem('unit', next);
+        applyUnits();
+      });
+    </script>
+
+    <style is:global>
+      :root {
+        --bg: var(--color-parchment);
+        --surface: #fbf9f4;
+        --surface-muted: var(--color-parchment-alt);
+        --header-bg: #fbf9f4;
+        --text: var(--color-ink);
+        --muted: var(--color-ink-muted);
+        --border: #d5cebd;
+        --border-strong: #9f9886;
+        --link: var(--color-trail-centre);
+        --accent: var(--color-natural-epic);
+        --accent-hover: #193b24;
+        --accent-rust: var(--color-bike-park);
+        --accent-ochre: var(--color-stay);
+        --tint-green: rgba(35, 79, 50, 0.1);
+        --tint-rust: rgba(182, 66, 42, 0.11);
+        --tint-ochre: rgba(179, 122, 30, 0.14);
+        --tint-ochre-text: #7c510d;
+        --radius: 2px;
+        --header-h: 62px;
+      }
+
+      :root[data-theme='dark'] {
+        --bg: var(--color-charcoal-bg);
+        --surface: #242723;
+        --surface-muted: #2b2f2a;
+        --header-bg: var(--color-charcoal-bg);
+        --text: var(--color-parchment);
+        --muted: #c8c2b4;
+        --border: #3a3f38;
+        --border-strong: #5a6157;
+        --link: #7fb2d1;
+        --accent: #3d7a52;
+        --accent-hover: #2d5e3e;
+        --accent-rust: #e0765e;
+        --accent-ochre: #e5ad4e;
+        --tint-green: rgba(61, 122, 82, 0.22);
+        --tint-rust: rgba(224, 118, 94, 0.18);
+        --tint-ochre: rgba(229, 173, 78, 0.18);
+        --tint-ochre-text: #f3c877;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: 'Ubuntu', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+          Helvetica, Arial, sans-serif;
+        color: var(--text);
+        background: var(--bg);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body.full-height {
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      h1,
+      h2,
+      h3 {
+        font-weight: 400;
+        letter-spacing: -0.015em;
+        color: var(--text);
+      }
+
+      a {
+        color: var(--link);
+      }
+
+      .site-header {
+        height: var(--header-h);
+        background: var(--header-bg);
+        border-top: 3px solid var(--accent);
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+      }
+
+      .header-inner {
+        max-width: 1280px;
+        height: 100%;
+        margin: 0 auto;
+        padding: 0 1.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.25rem;
+      }
+
+      .header-brand {
+        display: inline-flex;
+        align-items: center;
+        text-decoration: none;
+      }
+
+      .header-brand img {
+        height: 36px;
+        width: auto;
+      }
+
+      .wordmark-dark,
+      .badge-dark,
+      .toggle-to-dark,
+      .unit-to-imperial {
+        display: block;
+      }
+
+      .wordmark-light,
+      .badge-light,
+      .toggle-to-light,
+      .unit-to-metric {
+        display: none;
+      }
+
+      :root[data-theme='dark'] .wordmark-dark,
+      :root[data-theme='dark'] .badge-dark,
+      :root[data-theme='dark'] .toggle-to-dark {
+        display: none;
+      }
+
+      :root[data-theme='dark'] .wordmark-light,
+      :root[data-theme='dark'] .badge-light,
+      :root[data-theme='dark'] .toggle-to-light {
+        display: block;
+      }
+
+      :root[data-unit='imperial'] .unit-to-imperial {
+        display: none;
+      }
+
+      :root[data-unit='imperial'] .unit-to-metric {
+        display: block;
+      }
+
+      .site-nav {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+      }
+
+      .nav-controls {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+      }
+
+      .theme-toggle {
+        background: var(--surface-muted);
+        color: var(--text);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius);
+        padding: 0.2rem 0.55rem;
+        font-size: 0.78rem;
+        font-weight: 500;
+        font-family: inherit;
+        cursor: pointer;
+      }
+
+      .theme-toggle:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      @media (max-width: 720px) {
+        .header-inner {
+          padding: 0 0.85rem;
+          gap: 0.75rem;
+        }
+
+        .header-brand img {
+          height: 28px;
+        }
+
+        .site-nav {
+          gap: 0.7rem;
+        }
+
+        .site-nav a {
+          font-size: 0.84rem;
+        }
+      }
+
+      @media (max-width: 540px) {
+        .header-brand {
+          display: none;
+        }
+
+        .header-inner {
+          justify-content: center;
+        }
+      }
+
+      .site-nav a {
+        text-decoration: none;
+        color: var(--text);
+        font-size: 0.92rem;
+        font-weight: 500;
+        padding: 0.25rem 0;
+        border-bottom: 2px solid transparent;
+      }
+
+      .site-nav a:hover {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+      }
+
+      .main-full {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .site-footer {
+        background: var(--surface-muted);
+        border-top: 2px solid var(--accent-rust);
+        margin-top: auto;
+        padding: 1.25rem;
+      }
+
+      .footer-inner {
+        max-width: 1280px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .footer-badge {
+        width: 56px;
+        height: 57px;
+        object-fit: contain;
+        flex-shrink: 0;
+      }
+
+      .footer-disclaimer {
+        margin: 0;
+        font-size: 0.85rem;
+        line-height: 1.5;
+        color: var(--muted);
+      }
+
+      .footer-disclaimer a,
+      .footer-license a {
+        color: var(--link);
+        text-decoration: none;
+      }
+
+      .footer-disclaimer a:hover,
+      .footer-license a:hover {
+        text-decoration: underline;
+      }
+
+      .footer-license {
+        margin: 0.3rem 0 0;
+        font-size: 0.78rem;
+        color: var(--muted);
+      }
+    </style>
+  </body>
+</html>

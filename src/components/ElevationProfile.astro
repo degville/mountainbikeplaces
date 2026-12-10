@@ -1,0 +1,239 @@
+---
+export interface ElevationTransect {
+  spanKm: number;
+  direction: string;
+  minM: number;
+  maxM: number;
+  reliefM: number;
+  points: number[];
+}
+
+interface Props {
+  name: string;
+  data: ElevationTransect;
+}
+
+const { name, data } = Astro.props;
+const width = 760;
+const height = 160;
+const padX = 12;
+const padTop = 18;
+const padBottom = 26;
+const plotW = width - padX * 2;
+const plotH = height - padTop - padBottom;
+
+const range = Math.max(data.maxM - data.minM, 20);
+const yMin = Math.max(0, data.minM - Math.round(range * 0.1));
+const yMax = data.maxM + Math.round(range * 0.1);
+const ySpan = Math.max(yMax - yMin, 1);
+
+const coords = data.points.map((elev, idx) => {
+  const x = padX + (idx / (data.points.length - 1)) * plotW;
+  const y = padTop + (1 - (elev - yMin) / ySpan) * plotH;
+  return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)), elev };
+});
+
+const linePath = coords
+  .map((pt, i) => `${i === 0 ? 'M' : 'L'}${pt.x},${pt.y}`)
+  .join(' ');
+const areaPath = `${linePath} L${coords[coords.length - 1].x},${padTop + plotH} L${coords[0].x},${padTop + plotH} Z`;
+const centerPt = coords[Math.floor(coords.length / 2)];
+const halfSpan = data.spanKm / 2;
+---
+
+<section
+  class="elevation-section"
+  aria-label={`Terrain elevation slice around ${name}`}
+>
+  <div class="elevation-header">
+    <div>
+      <h2>
+        Terrain profile (<span data-km={data.spanKm}>{data.spanKm} km</span>{' '}
+        {data.direction} slice)
+      </h2>
+      <p class="elevation-sub">
+        Cross-section centered on the trailhead (Copernicus DEM 90m)
+      </p>
+    </div>
+    <dl class="elevation-stats">
+      <div>
+        <dt>Low</dt>
+        <dd data-m={data.minM}>{data.minM} m</dd>
+      </div>
+      <div>
+        <dt>High</dt>
+        <dd data-m={data.maxM}>{data.maxM} m</dd>
+      </div>
+      <div>
+        <dt>Relief</dt>
+        <dd data-m={data.reliefM}>{data.reliefM} m</dd>
+      </div>
+    </dl>
+  </div>
+
+  <div class="elevation-chart">
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      role="img"
+      aria-label={`Elevation profile from ${data.minM} m to ${data.maxM} m across ${data.spanKm} km`}
+    >
+      <line
+        x1={padX}
+        y1={padTop}
+        x2={width - padX}
+        y2={padTop}
+        class="grid-line"
+      />
+      <line
+        x1={padX}
+        y1={padTop + plotH / 2}
+        x2={width - padX}
+        y2={padTop + plotH / 2}
+        class="grid-line"
+      />
+      <line
+        x1={padX}
+        y1={padTop + plotH}
+        x2={width - padX}
+        y2={padTop + plotH}
+        class="grid-line"
+      />
+
+      <path d={areaPath} class="terrain-area" />
+      <path d={linePath} class="terrain-line" />
+
+      <line
+        x1={centerPt.x}
+        y1={padTop}
+        x2={centerPt.x}
+        y2={padTop + plotH}
+        class="center-guide"
+      />
+      <circle cx={centerPt.x} cy={centerPt.y} r="4.5" class="center-dot" />
+
+      <text
+        x={padX}
+        y={height - 6}
+        class="axis-label"
+        data-km={-halfSpan}
+        data-suffix=" (W)"
+      >
+        -{halfSpan} km (W)
+      </text>
+      <text
+        x={centerPt.x}
+        y={height - 6}
+        text-anchor="middle"
+        class="axis-label"
+        data-m={centerPt.elev}
+        data-prefix="Trailhead ("
+        data-suffix=")"
+      >
+        Trailhead ({centerPt.elev} m)
+      </text>
+      <text
+        x={width - padX}
+        y={height - 6}
+        text-anchor="end"
+        class="axis-label"
+        data-km={halfSpan}
+        data-prefix="+"
+        data-suffix=" (E)"
+      >
+        +{halfSpan} km (E)
+      </text>
+    </svg>
+  </div>
+</section>
+
+<style>
+  .elevation-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.15rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .elevation-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .elevation-header h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 500;
+  }
+
+  .elevation-sub {
+    margin: 0.15rem 0 0;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .elevation-stats {
+    display: flex;
+    gap: 1.25rem;
+    margin: 0;
+  }
+
+  .elevation-stats dt {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+
+  .elevation-stats dd {
+    margin: 0.05rem 0 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .elevation-chart svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .grid-line {
+    stroke: var(--border);
+    stroke-width: 1;
+  }
+
+  .terrain-area {
+    fill: var(--color-natural-epic);
+    fill-opacity: 0.14;
+  }
+
+  .terrain-line {
+    fill: none;
+    stroke: var(--color-natural-epic);
+    stroke-width: 2.25;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .center-guide {
+    stroke: var(--color-bike-park);
+    stroke-width: 1.25;
+    stroke-dasharray: 4 3;
+  }
+
+  .center-dot {
+    fill: var(--color-bike-park);
+    stroke: #ffffff;
+    stroke-width: 1.5;
+  }
+
+  .axis-label {
+    font-size: 11px;
+    fill: var(--muted);
+    font-family: inherit;
+  }
+</style>

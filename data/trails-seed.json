@@ -1,0 +1,1452 @@
+[
+  {
+    "id": "nevis-range-fort-william",
+    "name": "Nevis Range (Fort William)",
+    "country": "GB",
+    "region": "highlands",
+    "category": "bike_park",
+    "coordinates": [
+      56.851,
+      -4.9984
+    ],
+    "website": "https://www.nevisrange.co.uk",
+    "routes": {
+      "green": 1,
+      "blue": 3,
+      "red": 2,
+      "black": 2,
+      "double_black": 1,
+      "pro_line": true
+    },
+    "facilities": {
+      "uplift": true
+    },
+    "notes": "UCI Downhill World Cup venue with gondola uplift."
+  },
+  {
+    "id": "laggan-wolftrax",
+    "name": "Laggan Wolftrax",
+    "country": "GB",
+    "region": "highlands",
+    "category": "trail_centre",
+    "coordinates": [
+      57.0142,
+      -4.3338
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "glenlivet-bike-trails",
+    "name": "Glenlivet Bike Trails",
+    "country": "GB",
+    "region": "highlands",
+    "category": "trail_centre",
+    "coordinates": [
+      57.345,
+      -3.3371
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "learnie-red-rock",
+    "name": "Learnie Red Rock",
+    "country": "GB",
+    "region": "highlands",
+    "category": "trail_centre",
+    "coordinates": [
+      57.5925,
+      -4.0683
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "golspie-ben-bhraggie",
+    "name": "Golspie (Ben Bhraggie)",
+    "country": "GB",
+    "region": "highlands",
+    "category": "trail_centre",
+    "coordinates": [
+      57.9734,
+      -3.9986
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "comrie-croft",
+    "name": "Comrie Croft",
+    "country": "GB",
+    "region": "highlands",
+    "category": "trail_centre",
+    "coordinates": [
+      56.3812,
+      -3.9575
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "glentress",
+    "name": "Glentress",
+    "country": "GB",
+    "region": "scottish_borders",
+    "category": "trail_centre",
+    "coordinates": [
+      55.6475,
+      -3.1347
+    ],
+    "website": "https://forestryandland.gov.scot/visit/glentress",
+    "routes": {
+      "green": 1,
+      "blue": 2,
+      "red": 1,
+      "black": 1,
+      "double_black": 0,
+      "pro_line": true
+    },
+    "facilities": {
+      "uplift": false
+    },
+    "notes": "Flagship 7stanes centre with freeride skills park and enduro lines."
+  },
+  {
+    "id": "innerleithen",
+    "name": "Innerleithen",
+    "country": "GB",
+    "region": "scottish_borders",
+    "category": "bike_park",
+    "coordinates": [
+      55.6186,
+      -3.0594
+    ],
+    "website": "https://forestryandland.gov.scot/visit/innerleithen",
+    "routes": {
+      "green": 0,
+      "blue": 0,
+      "red": 1,
+      "black": 4,
+      "double_black": 2,
+      "pro_line": true
+    },
+    "facilities": {
+      "uplift": true
+    },
+    "notes": "7stanes venue famous for steep downhill and natural enduro tracks."
+  },
+  {
+    "id": "newcastleton",
+    "name": "Newcastleton",
+    "country": "GB",
+    "region": "scottish_borders",
+    "category": "trail_centre",
+    "coordinates": [
+      55.1812,
+      -2.8124
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "ae-forest",
+    "name": "Ae Forest",
+    "country": "GB",
+    "region": "scottish_borders",
+    "category": "trail_centre",
+    "coordinates": [
+      55.1856,
+      -3.5975
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "mabie-forest",
+    "name": "Mabie Forest",
+    "country": "GB",
+    "region": "scottish_borders",
+    "category": "trail_centre",
+    "coordinates": [
+      55.0118,
+      -3.6493
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "dalbeattie-forest",
+    "name": "Dalbeattie Forest",
+    "country": "GB",
+    "region": "scottish_borders",
+    "category": "trail_centre",
+    "coordinates": [
+      54.9213,
+      -3.7042
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "kirroughtree",
+    "name": "Kirroughtree",
+    "country": "GB",
+    "region": "scottish_borders",
+    "category": "trail_centre",
+    "coordinates": [
+      54.9814,
+      -4.4371
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "hamsterley-forest-descend-bike-park",
+    "name": "Hamsterley Forest & Descend Bike Park",
+    "country": "GB",
+    "region": "north_england",
+    "category": "bike_park",
+    "coordinates": [
+      54.6738,
+      -1.9427
+    ],
+    "website": "https://www.forestryengland.uk/hamsterley-forest",
+    "routes": {
+      "green": 1,
+      "blue": 1,
+      "red": 1,
+      "black": 4,
+      "double_black": 1,
+      "pro_line": true
+    },
+    "facilities": {
+      "uplift": true
+    },
+    "notes": "Forestry trails plus Danny Hart's Descend Bike Park."
+  },
+  {
+    "id": "kielder-forest",
+    "name": "Kielder Forest",
+    "country": "GB",
+    "region": "north_england",
+    "category": "trail_centre",
+    "coordinates": [
+      55.2343,
+      -2.5786
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "whinlatter-forest",
+    "name": "Whinlatter Forest",
+    "country": "GB",
+    "region": "lake_district",
+    "category": "trail_centre",
+    "coordinates": [
+      54.6131,
+      -3.2289
+    ],
+    "website": "https://www.forestryengland.uk/whinlatter",
+    "routes": {
+      "green": 0,
+      "blue": 1,
+      "red": 2,
+      "black": 0,
+      "double_black": 0,
+      "pro_line": false
+    },
+    "facilities": {
+      "uplift": false
+    },
+    "notes": "North and South red loops plus the Quercus blue trail."
+  },
+  {
+    "id": "grizedale-forest",
+    "name": "Grizedale Forest",
+    "country": "GB",
+    "region": "lake_district",
+    "category": "trail_centre",
+    "coordinates": [
+      54.3418,
+      -3.0234
+    ],
+    "website": "https://www.forestryengland.uk/grizedale",
+    "routes": {
+      "green": 1,
+      "blue": 1,
+      "red": 1,
+      "black": 1,
+      "double_black": 0,
+      "pro_line": false
+    },
+    "facilities": {
+      "uplift": false
+    },
+    "notes": "The North Face trail (Red) plus natural black bridleways."
+  },
+  {
+    "id": "gisburn-forest",
+    "name": "Gisburn Forest",
+    "country": "GB",
+    "region": "north_england",
+    "category": "trail_centre",
+    "coordinates": [
+      54.015,
+      -2.4348
+    ],
+    "website": "https://www.forestryengland.uk/gisburn",
+    "routes": {
+      "green": 0,
+      "blue": 1,
+      "red": 1,
+      "black": 1,
+      "double_black": 0,
+      "pro_line": true
+    },
+    "facilities": {
+      "uplift": false
+    },
+    "notes": "Features Hope Line and Leap of Faith orange/pro sections."
+  },
+  {
+    "id": "dalby-forest",
+    "name": "Dalby Forest",
+    "country": "GB",
+    "region": "north_england",
+    "category": "trail_centre",
+    "coordinates": [
+      54.2796,
+      -0.6728
+    ],
+    "website": "https://www.forestryengland.uk/dalby-forest",
+    "routes": {
+      "green": 1,
+      "blue": 1,
+      "red": 1,
+      "black": 1,
+      "double_black": 0,
+      "pro_line": false
+    },
+    "facilities": {
+      "uplift": false
+    },
+    "notes": "34km XC Red Route and Dixon's Hollow bike park."
+  },
+  {
+    "id": "stainburn-forest",
+    "name": "Stainburn Forest",
+    "country": "GB",
+    "region": "north_england",
+    "category": "trail_centre",
+    "coordinates": [
+      53.9458,
+      -1.6214
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "lee-quarry",
+    "name": "Lee Quarry",
+    "country": "GB",
+    "region": "north_england",
+    "category": "trail_centre",
+    "coordinates": [
+      53.6931,
+      -2.2037
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "coed-y-brenin",
+    "name": "Coed y Brenin",
+    "country": "GB",
+    "region": "wales_north",
+    "category": "trail_centre",
+    "coordinates": [
+      52.8336,
+      -3.9066
+    ],
+    "website": "https://naturalresources.wales",
+    "routes": {
+      "green": 1,
+      "blue": 2,
+      "red": 4,
+      "black": 2,
+      "double_black": 0,
+      "pro_line": false
+    },
+    "facilities": {
+      "uplift": false
+    },
+    "notes": "UK's first purpose-built trail centre; includes Tarw Du and Beast of Brenin."
+  },
+  {
+    "id": "dyfi-bike-park",
+    "name": "Dyfi Bike Park",
+    "country": "GB",
+    "region": "wales_north",
+    "category": "bike_park",
+    "coordinates": [
+      52.6247,
+      -3.8118
+    ],
+    "website": "https://www.dyfibikepark.co.uk",
+    "routes": {
+      "green": 0,
+      "blue": 0,
+      "red": 4,
+      "black": 7,
+      "double_black": 6,
+      "pro_line": true
+    },
+    "facilities": {
+      "uplift": true
+    },
+    "notes": "Atherton-built gravity park with triple-black and pro lines."
+  },
+  {
+    "id": "antur-stiniog",
+    "name": "Antur Stiniog",
+    "country": "GB",
+    "region": "wales_north",
+    "category": "bike_park",
+    "coordinates": [
+      52.9961,
+      -3.9218
+    ],
+    "website": "https://anturstiniog.com",
+    "routes": {
+      "green": 0,
+      "blue": 2,
+      "red": 4,
+      "black": 6,
+      "double_black": 2,
+      "pro_line": false
+    },
+    "facilities": {
+      "uplift": true
+    },
+    "notes": "Slate-quarry downhill park with 14 uplift-served lines."
+  },
+  {
+    "id": "coed-llandegla",
+    "name": "Coed Llandegla",
+    "country": "GB",
+    "region": "wales_north",
+    "category": "trail_centre",
+    "coordinates": [
+      53.0782,
+      -3.1492
+    ],
+    "website": "https://oneplanetadventure.com",
+    "routes": {
+      "green": 1,
+      "blue": 1,
+      "red": 1,
+      "black": 2,
+      "double_black": 0,
+      "pro_line": true
+    },
+    "facilities": {
+      "uplift": false
+    },
+    "notes": "Freeride skills areas and parallel black jump options."
+  },
+  {
+    "id": "gwydir-forest-marin",
+    "name": "Gwydir Forest (Marin)",
+    "country": "GB",
+    "region": "wales_north",
+    "category": "trail_centre",
+    "coordinates": [
+      53.1165,
+      -3.8174
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "penmachno",
+    "name": "Penmachno",
+    "country": "GB",
+    "region": "wales_north",
+    "category": "trail_centre",
+    "coordinates": [
+      53.0372,
+      -3.7845
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "bikepark-wales",
+    "name": "BikePark Wales",
+    "country": "GB",
+    "region": "wales_south",
+    "category": "bike_park",
+    "coordinates": [
+      51.7224,
+      -3.4013
+    ],
+    "website": "https://www.bikeparkwales.com",
+    "routes": {
+      "green": 2,
+      "blue": 12,
+      "red": 16,
+      "black": 13,
+      "double_black": 4,
+      "pro_line": true
+    },
+    "facilities": {
+      "uplift": true
+    },
+    "notes": "50+ tracks; Pro lines include Vanta and Join the Dots."
+  },
+  {
+    "id": "afan-forest-park",
+    "name": "Afan Forest Park",
+    "country": "GB",
+    "region": "wales_south",
+    "category": "trail_centre",
+    "coordinates": [
+      51.6375,
+      -3.6961
+    ],
+    "website": "https://naturalresources.wales",
+    "routes": {
+      "green": 1,
+      "blue": 1,
+      "red": 4,
+      "black": 1,
+      "double_black": 0,
+      "pro_line": true
+    },
+    "facilities": {
+      "uplift": false
+    },
+    "notes": "Penhydd, The Wall, White's Level, W2, and 4X bike park."
+  },
+  {
+    "id": "cwmcarn-forest",
+    "name": "Cwmcarn Forest",
+    "country": "GB",
+    "region": "wales_south",
+    "category": "trail_centre",
+    "coordinates": [
+      51.6289,
+      -3.1258
+    ],
+    "website": "https://cwmcarnforest.co.uk",
+    "routes": {
+      "green": 0,
+      "blue": 1,
+      "red": 2,
+      "black": 2,
+      "double_black": 1,
+      "pro_line": false
+    },
+    "facilities": {
+      "uplift": true
+    },
+    "notes": "Twrch Trail (Red), Cafall (Red), and Y Mynydd downhill."
+  },
+  {
+    "id": "brechfa-forest",
+    "name": "Brechfa Forest",
+    "country": "GB",
+    "region": "wales_south",
+    "category": "trail_centre",
+    "coordinates": [
+      51.9702,
+      -4.1354
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "cannock-chase-birches-valley",
+    "name": "Cannock Chase (Birches Valley)",
+    "country": "GB",
+    "region": "midlands",
+    "category": "trail_centre",
+    "coordinates": [
+      52.7486,
+      -1.9792
+    ],
+    "website": "https://www.forestryengland.uk/cannock-chase-forest",
+    "routes": {
+      "green": 1,
+      "blue": 1,
+      "red": 2,
+      "black": 0,
+      "double_black": 0,
+      "pro_line": false
+    },
+    "facilities": {
+      "uplift": false
+    },
+    "notes": "Follow the Dog, Monkey Trail, and Stile Cop DH trails."
+  },
+  {
+    "id": "sherwood-pines",
+    "name": "Sherwood Pines",
+    "country": "GB",
+    "region": "midlands",
+    "category": "trail_centre",
+    "coordinates": [
+      53.1558,
+      -1.0963
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "long-mynd",
+    "name": "Long Mynd",
+    "country": "GB",
+    "region": "midlands",
+    "category": "natural_epic",
+    "coordinates": [
+      52.5442,
+      -2.8197
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "hopton-woods",
+    "name": "Hopton Woods",
+    "country": "GB",
+    "region": "midlands",
+    "category": "trail_centre",
+    "coordinates": [
+      52.3912,
+      -2.9038
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "forest-of-dean-cycle-centre",
+    "name": "Forest of Dean Cycle Centre",
+    "country": "GB",
+    "region": "south_west",
+    "category": "trail_centre",
+    "coordinates": [
+      51.8105,
+      -2.5542
+    ],
+    "website": "https://www.forestryengland.uk/forest-dean-cycle-centre",
+    "routes": {
+      "green": 1,
+      "blue": 2,
+      "red": 2,
+      "black": 10,
+      "double_black": 2,
+      "pro_line": false
+    },
+    "facilities": {
+      "uplift": true
+    },
+    "notes": "Verderers (Blue), Freeminers (Red), and 14 downhill runs."
+  },
+  {
+    "id": "417-bike-park",
+    "name": "417 Bike Park",
+    "country": "GB",
+    "region": "south_west",
+    "category": "bike_park",
+    "coordinates": [
+      51.8415,
+      -2.1264
+    ],
+    "website": "https://417bikepark.co.uk",
+    "routes": {
+      "green": 0,
+      "blue": 2,
+      "red": 2,
+      "black": 2,
+      "double_black": 1,
+      "pro_line": true
+    },
+    "facilities": {
+      "uplift": true
+    },
+    "notes": "Uplift DH, dual slalom, pump track, and indoor dirt jumps."
+  },
+  {
+    "id": "haldon-forest-park",
+    "name": "Haldon Forest Park",
+    "country": "GB",
+    "region": "south_west",
+    "category": "trail_centre",
+    "coordinates": [
+      50.6657,
+      -3.5856
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "cardinham-woods",
+    "name": "Cardinham Woods",
+    "country": "GB",
+    "region": "south_west",
+    "category": "trail_centre",
+    "coordinates": [
+      50.4851,
+      -4.6678
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "woodys-bike-park",
+    "name": "Woody's Bike Park",
+    "country": "GB",
+    "region": "south_west",
+    "category": "bike_park",
+    "coordinates": [
+      50.4192,
+      -4.6865
+    ],
+    "website": "https://woodysbikepark.com",
+    "routes": {
+      "green": 0,
+      "blue": 2,
+      "red": 2,
+      "black": 2,
+      "double_black": 1,
+      "pro_line": true
+    },
+    "facilities": {
+      "uplift": true
+    },
+    "notes": "Flow trails, senders, and pro jump lines in Cornwall."
+  },
+  {
+    "id": "gawton-gravity-hub",
+    "name": "Gawton Gravity Hub",
+    "country": "GB",
+    "region": "south_west",
+    "category": "bike_park",
+    "coordinates": [
+      50.4938,
+      -4.1951
+    ],
+    "website": "https://gawtongravityhub.com",
+    "routes": {
+      "green": 0,
+      "blue": 0,
+      "red": 1,
+      "black": 2,
+      "double_black": 1,
+      "pro_line": true
+    },
+    "facilities": {
+      "uplift": false
+    },
+    "notes": "Steep gravity riding including Super Tavi and HSD tracks."
+  },
+  {
+    "id": "swinley-forest",
+    "name": "Swinley Forest",
+    "country": "GB",
+    "region": "south_east",
+    "category": "trail_centre",
+    "coordinates": [
+      51.3853,
+      -0.7329
+    ],
+    "website": "https://swinleybikehub.com",
+    "routes": {
+      "green": 1,
+      "blue": 1,
+      "red": 1,
+      "black": 0,
+      "double_black": 0,
+      "pro_line": false
+    },
+    "facilities": {
+      "uplift": false
+    },
+    "notes": "Green (1km), Blue (10km), and Red (13km) marked loops."
+  },
+  {
+    "id": "surrey-hills-peaslake",
+    "name": "Surrey Hills (Peaslake)",
+    "country": "GB",
+    "region": "south_east",
+    "category": "natural_epic",
+    "coordinates": [
+      51.1916,
+      -0.4439
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "rogate-downhill-bike-park",
+    "name": "Rogate Downhill Bike Park",
+    "country": "GB",
+    "region": "south_east",
+    "category": "bike_park",
+    "coordinates": [
+      51.0189,
+      -0.8491
+    ],
+    "website": "https://b1ke.com/b1keparks/rogate/",
+    "routes": {
+      "green": 0,
+      "blue": 1,
+      "red": 2,
+      "black": 3,
+      "double_black": 2,
+      "pro_line": true
+    },
+    "facilities": {
+      "uplift": false
+    },
+    "notes": "B1KE-run progressive downhill and tabletop park."
+  },
+  {
+    "id": "queen-elizabeth-country-park",
+    "name": "Queen Elizabeth Country Park",
+    "country": "GB",
+    "region": "south_east",
+    "category": "trail_centre",
+    "coordinates": [
+      50.9658,
+      -0.9757
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "tidworth-freeride",
+    "name": "Tidworth Freeride",
+    "country": "GB",
+    "region": "south_west",
+    "category": "bike_park",
+    "coordinates": [
+      51.2721,
+      -1.6575
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": true
+    },
+    "notes": ""
+  },
+  {
+    "id": "thetford-forest-high-lodge",
+    "name": "Thetford Forest (High Lodge)",
+    "country": "GB",
+    "region": "east_anglia",
+    "category": "trail_centre",
+    "coordinates": [
+      52.4414,
+      0.6726
+    ],
+    "website": "https://www.forestryengland.uk/high-lodge",
+    "routes": {
+      "green": 1,
+      "blue": 1,
+      "red": 2,
+      "black": 1,
+      "double_black": 0,
+      "pro_line": false
+    },
+    "facilities": {
+      "uplift": false
+    },
+    "notes": "Fast, flowing sandy singletrack in East Anglia."
+  },
+  {
+    "id": "hadleigh-park",
+    "name": "Hadleigh Park",
+    "country": "GB",
+    "region": "east_anglia",
+    "category": "trail_centre",
+    "coordinates": [
+      51.5519,
+      0.6092
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "bedgebury-national-pinetum",
+    "name": "Bedgebury National Pinetum",
+    "country": "GB",
+    "region": "south_east",
+    "category": "trail_centre",
+    "coordinates": [
+      51.0772,
+      0.4485
+    ],
+    "website": "https://www.forestryengland.uk/bedgebury",
+    "routes": {
+      "green": 0,
+      "blue": 1,
+      "red": 1,
+      "black": 0,
+      "double_black": 0,
+      "pro_line": false
+    },
+    "facilities": {
+      "uplift": false
+    },
+    "notes": "Family blue trail plus 13km singletrack red loop."
+  },
+  {
+    "id": "rostrevor-mtb-trails",
+    "name": "Rostrevor MTB Trails",
+    "country": "GB",
+    "region": "northern_ireland",
+    "category": "trail_centre",
+    "coordinates": [
+      54.0954,
+      -6.1685
+    ],
+    "website": "https://mountainbikeni.com/rostrevor/",
+    "routes": {
+      "green": 0,
+      "blue": 0,
+      "red": 1,
+      "black": 1,
+      "double_black": 1,
+      "pro_line": true
+    },
+    "facilities": {
+      "uplift": true
+    },
+    "notes": "27km Red, Mega Avalanche DH, and On the Pulse DH."
+  },
+  {
+    "id": "castlewellan-forest",
+    "name": "Castlewellan Forest",
+    "country": "GB",
+    "region": "northern_ireland",
+    "category": "trail_centre",
+    "coordinates": [
+      54.2588,
+      -5.9452
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "davagh-forest",
+    "name": "Davagh Forest",
+    "country": "GB",
+    "region": "northern_ireland",
+    "category": "trail_centre",
+    "coordinates": [
+      54.7171,
+      -6.9366
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "torridon-loop",
+    "name": "Torridon Loop",
+    "country": "GB",
+    "region": "highlands",
+    "category": "natural_epic",
+    "coordinates": [
+      57.5448,
+      -5.5112
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "kinlochleven-ciaran-path",
+    "name": "Kinlochleven Ciaran Path",
+    "country": "GB",
+    "region": "highlands",
+    "category": "natural_epic",
+    "coordinates": [
+      56.7144,
+      -4.9652
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "nan-bield-pass-loop",
+    "name": "Nan Bield Pass Loop",
+    "country": "GB",
+    "region": "lake_district",
+    "category": "natural_epic",
+    "coordinates": [
+      54.4691,
+      -2.8182
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "helvellyn-sticks-pass",
+    "name": "Helvellyn (Sticks Pass)",
+    "country": "GB",
+    "region": "lake_district",
+    "category": "natural_epic",
+    "coordinates": [
+      54.5512,
+      -3.0076
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "ullswater-boredale-valley",
+    "name": "Ullswater & Boredale Valley",
+    "country": "GB",
+    "region": "lake_district",
+    "category": "natural_epic",
+    "coordinates": [
+      54.5451,
+      -2.8837
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "cut-gate-trail",
+    "name": "Cut Gate Trail",
+    "country": "GB",
+    "region": "north_england",
+    "category": "natural_epic",
+    "coordinates": [
+      53.4735,
+      -1.7248
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "schoolmaster-the-edge",
+    "name": "Schoolmaster & The Edge",
+    "country": "GB",
+    "region": "north_england",
+    "category": "natural_epic",
+    "coordinates": [
+      54.3411,
+      -0.9254
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "quantock-hills-somerset-loop",
+    "name": "Quantock Hills Somerset Loop",
+    "country": "GB",
+    "region": "south_west",
+    "category": "natural_epic",
+    "coordinates": [
+      51.1394,
+      -3.1931
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "gower-peninsula-loop",
+    "name": "Gower Peninsula Loop",
+    "country": "GB",
+    "region": "wales_south",
+    "category": "natural_epic",
+    "coordinates": [
+      51.5712,
+      -4.1865
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "bwlch-nant-yr-arian",
+    "name": "Bwlch Nant yr Arian",
+    "country": "GB",
+    "region": "wales_north",
+    "category": "trail_centre",
+    "coordinates": [
+      52.4147,
+      -3.8824
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "drumlanrig-castle",
+    "name": "Drumlanrig Castle",
+    "country": "GB",
+    "region": "scottish_borders",
+    "category": "trail_centre",
+    "coordinates": [
+      55.2346,
+      -3.7601
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "glentrool-7stanes",
+    "name": "Glentrool (7stanes)",
+    "country": "GB",
+    "region": "scottish_borders",
+    "category": "trail_centre",
+    "coordinates": [
+      55.0742,
+      -4.5458
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "eastridge-woods",
+    "name": "Eastridge Woods",
+    "country": "GB",
+    "region": "midlands",
+    "category": "trail_centre",
+    "coordinates": [
+      52.6288,
+      -2.9238
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "guisborough-forest",
+    "name": "Guisborough Forest",
+    "country": "GB",
+    "region": "north_england",
+    "category": "trail_centre",
+    "coordinates": [
+      54.5244,
+      -1.0664
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "okeford-hill-bike-park",
+    "name": "Okeford Hill Bike Park",
+    "country": "GB",
+    "region": "south_west",
+    "category": "bike_park",
+    "coordinates": [
+      50.8845,
+      -2.2778
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": true
+    },
+    "notes": ""
+  },
+  {
+    "id": "woburn-trails",
+    "name": "Woburn Trails",
+    "country": "GB",
+    "region": "south_east",
+    "category": "dirt_jumps_pumptrack",
+    "coordinates": [
+      51.9998,
+      -0.6384
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "epping-forest",
+    "name": "Epping Forest",
+    "country": "GB",
+    "region": "east_anglia",
+    "category": "natural_epic",
+    "coordinates": [
+      51.6572,
+      0.0487
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "aston-hill-bike-park",
+    "name": "Aston Hill Bike Park",
+    "country": "GB",
+    "region": "south_east",
+    "category": "bike_park",
+    "coordinates": [
+      51.7681,
+      -0.7188
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": true
+    },
+    "notes": ""
+  },
+  {
+    "id": "wharncliffe-woods",
+    "name": "Wharncliffe Woods",
+    "country": "GB",
+    "region": "north_england",
+    "category": "bike_park",
+    "coordinates": [
+      53.4682,
+      -1.5273
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": true
+    },
+    "notes": ""
+  },
+  {
+    "id": "black-mountains-cycle-centre",
+    "name": "Black Mountains Cycle Centre",
+    "country": "GB",
+    "region": "wales_south",
+    "category": "bike_park",
+    "coordinates": [
+      51.9056,
+      -3.1118
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": true
+    },
+    "notes": ""
+  },
+  {
+    "id": "farmer-johns-mtb-park",
+    "name": "Farmer Johns MTB Park",
+    "country": "GB",
+    "region": "north_england",
+    "category": "dirt_jumps_pumptrack",
+    "coordinates": [
+      53.3965,
+      -2.0461
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "cragg-quarry",
+    "name": "Cragg Quarry",
+    "country": "GB",
+    "region": "north_england",
+    "category": "trail_centre",
+    "coordinates": [
+      53.6985,
+      -2.1852
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  },
+  {
+    "id": "leeds-urban-bike-park",
+    "name": "Leeds Urban Bike Park",
+    "country": "GB",
+    "region": "north_england",
+    "category": "dirt_jumps_pumptrack",
+    "coordinates": [
+      53.7548,
+      -1.5397
+    ],
+    "website": null,
+    "routes": null,
+    "facilities": {
+      "uplift": false
+    },
+    "notes": ""
+  }
+]

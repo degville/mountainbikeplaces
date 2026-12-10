@@ -1,0 +1,157 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SITE } from '../config/site';
+---
+
+<Layout
+  title={`Contribute — ${SITE.name}`}
+  description={`How to contribute trail updates, GPX links, and curated reviews to ${SITE.name}.`}
+>
+  <article class="contribute-page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">&larr; Back to map</a>
+    </nav>
+
+    <h1>Contributions welcome</h1>
+    <p class="lead">
+      <strong>{SITE.name}</strong> is maintained as an open-data Git repository.
+      Improvements, corrections, and ride reviews are curated through pull
+      requests so everything stays accurate and useful for riders.
+    </p>
+
+    <div class="contrib-grid">
+      <section class="contrib-card">
+        <h2>Add or update a location</h2>
+        <p>
+          Each destination lives as a Markdown file in{' '}
+          <code>src/content/trails/&lt;id&gt;.md</code>. You can update
+          trailhead <code>[lat, lon]</code> coordinates, route grade counts,
+          facilities, or add links to official websites, PDF trail maps, and GPX
+          routes.
+        </p>
+        <p class="note">
+          Please link to official trail map PDFs rather than copying or
+          uploading copyrighted files.
+        </p>
+      </section>
+
+      <section id="write-review" class="contrib-card">
+        <h2>Write a curated review</h2>
+        <p>
+          Reviews are Markdown files in <code>src/content/reviews/</code>{' '}
+          paired with an author profile in <code>src/content/authors/</code>.
+          Include the ride date, a 1–5 rating, ride characteristics (surface,
+          fitness, technical level, wet-weather suitability), and optional
+          photos.
+        </p>
+        <p class="note">
+          To keep quality high, we review every contribution before merging.
+          Share honest, first-hand ride notes rather than generic summaries.
+        </p>
+      </section>
+
+      <section id="pr-process" class="contrib-card">
+        <h2>Pull request process</h2>
+        <p>
+          Fork the repository, commit your changes on a branch, and run{' '}
+          <code>npm run build</code> to verify the Zod schema validation passes.
+          Open a pull request describing what you rode or updated — we review
+          every contribution before going live.
+        </p>
+      </section>
+
+      <section class="contrib-card">
+        <h2>Licensing</h2>
+        <p>
+          Software code is licensed under <strong>AGPL-3.0</strong>, and trail
+          data, reviews, and custom artwork are licensed under{' '}
+          <strong>CC BY-NC-SA 4.0</strong> (Attribution-NonCommercial-ShareAlike)
+          to keep community contributions free and non-commercial.
+        </p>
+      </section>
+    </div>
+  </article>
+</Layout>
+
+<style>
+  .contribute-page {
+    max-width: 900px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 3rem;
+  }
+
+  .breadcrumb {
+    margin-bottom: 1rem;
+  }
+
+  .breadcrumb a {
+    color: var(--link);
+    text-decoration: none;
+    font-size: 0.9rem;
+  }
+
+  .breadcrumb a:hover {
+    text-decoration: underline;
+  }
+
+  h1 {
+    margin: 0 0 0.5rem;
+    font-size: 2rem;
+    font-weight: 300;
+  }
+
+  .lead {
+    margin: 0 0 1.5rem;
+    color: var(--muted);
+    font-size: 1.02rem;
+    max-width: 65ch;
+  }
+
+  .contrib-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+
+  .contrib-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+  }
+
+  .contrib-card h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.08rem;
+    font-weight: 500;
+  }
+
+  .contrib-card p {
+    margin: 0;
+    font-size: 0.94rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .contrib-card .note {
+    margin-top: 0.65rem;
+    font-size: 0.86rem;
+  }
+
+  .contrib-card a {
+    color: var(--link);
+    text-decoration: none;
+  }
+
+  .contrib-card a:hover {
+    text-decoration: underline;
+  }
+
+  code {
+    font-size: 0.86em;
+    background: var(--surface-muted);
+    padding: 0.1rem 0.3rem;
+    border-radius: var(--radius);
+  }
+</style>

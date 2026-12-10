@@ -1,0 +1,226 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import { SITE } from '../config/site';
+
+const [trails, regions, reviews] = await Promise.all([
+  getCollection('trails'),
+  getCollection('regions'),
+  getCollection('reviews'),
+]);
+
+const activeCountries = regions.filter(
+  (r) =>
+    r.data.level === 'country' &&
+    trails.some((t) => t.data.region.id.startsWith(r.id))
+);
+---
+
+<Layout
+  title={`About — ${SITE.name}`}
+  description={`About ${SITE.name}: an open-data mountain bike trail directory and interactive map with curated human reviews.`}
+>
+  <article class="about-page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">&larr; Back to map</a>
+    </nav>
+
+    <header class="about-hero">
+      <img
+        src="/images/brand/logo-wordmark-tagline.png"
+        alt="MountainBikePlaces.com — Trail Centres, Bike Parks, Places to Stay"
+        class="about-logo wordmark-dark"
+      />
+      <img
+        src="/images/brand/logo-wordmark-tagline-light.png"
+        alt="MountainBikePlaces.com — Trail Centres, Bike Parks, Places to Stay"
+        class="about-logo wordmark-light"
+      />
+      <h1>About {SITE.name}</h1>
+      <p class="lead">
+        A fast, open-data directory and interactive map of mountain bike trail
+        centres, bike parks, natural epics, and pump tracks — built to help
+        riders find great places to ride without noise or clutter.
+      </p>
+    </header>
+
+    <div class="about-grid">
+      <section class="about-card">
+        <h2>Why this exists</h2>
+        <p>
+          Finding reliable, trailhead-accurate information on where to ride can
+          mean sifting through outdated forums, paywalled apps, or scattered
+          forestry pages. <strong>{SITE.name}</strong> brings together verified
+          coordinates, trail grades, official PDF map links, and CyclOSM contour
+          views in one lightweight, static-first directory built with{' '}
+          <a href="https://astro.build/" target="_blank" rel="noopener noreferrer">
+            Astro
+          </a>
+          .
+        </p>
+      </section>
+
+      <section class="about-card">
+        <h2>Inclusive by default</h2>
+        <p>
+          Whether you’re looking for a family-friendly green forest loop, a
+          weekend trail centre, an uplift bike park, or a big natural mountain
+          pass, every kind of riding has a place here.
+        </p>
+      </section>
+
+      <section class="about-card">
+        <h2>Curated human reviews</h2>
+        <p>
+          Reviews are written by real riders and curated directly through Git
+          pull requests rather than open, unmoderated comment feeds. Each
+          review includes ride characteristics, surface notes, and honest
+          first-hand impressions.
+        </p>
+      </section>
+
+      <section class="about-card">
+        <h2>Open data &amp; privacy</h2>
+        <p>
+          Currently listing <strong>{trails.length}</strong> destinations across{' '}
+          <strong>{activeCountries.length}</strong>{' '}
+          {activeCountries.length === 1 ? 'country' : 'countries'} and{' '}
+          <strong>{reviews.length}</strong> curated{' '}
+          {reviews.length === 1 ? 'review' : 'reviews'}. There are no user
+          accounts, no tracking cookies, and all maps use public OpenStreetMap
+          and CyclOSM data.
+        </p>
+      </section>
+    </div>
+
+    <section class="about-links">
+      <a href="/" class="btn-primary">Explore the map</a>
+      <a href="/europe/uk" class="btn-secondary">Browse UK regions</a>
+      <a href="/disclaimer" class="btn-secondary">Read disclaimer</a>
+    </section>
+  </article>
+</Layout>
+
+<style>
+  .about-page {
+    max-width: 920px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 3rem;
+  }
+
+  .breadcrumb {
+    margin-bottom: 1.25rem;
+  }
+
+  .breadcrumb a {
+    color: var(--link);
+    text-decoration: none;
+    font-size: 0.9rem;
+  }
+
+  .breadcrumb a:hover {
+    text-decoration: underline;
+  }
+
+  .about-hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .about-logo {
+    max-width: 340px;
+    width: 100%;
+    height: auto;
+    margin-bottom: 1.25rem;
+  }
+
+  .about-hero h1 {
+    margin: 0 0 0.5rem;
+    font-size: 1.85rem;
+    font-weight: 300;
+  }
+
+  .lead {
+    margin: 0;
+    color: var(--muted);
+    font-size: 1.02rem;
+    max-width: 65ch;
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .about-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+  }
+
+  .about-card h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.1rem;
+    font-weight: 500;
+  }
+
+  .about-card p {
+    margin: 0;
+    font-size: 0.94rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .about-card a {
+    color: var(--link);
+    text-decoration: none;
+  }
+
+  .about-card a:hover {
+    text-decoration: underline;
+  }
+
+  .about-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .btn-primary {
+    display: inline-block;
+    background: var(--accent);
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 500;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+  }
+
+  .btn-primary:hover {
+    background: var(--accent-hover);
+  }
+
+  .btn-secondary {
+    display: inline-block;
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.92rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+  }
+
+  .btn-secondary:hover {
+    background: var(--surface-muted);
+  }
+</style>

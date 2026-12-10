@@ -1,0 +1,229 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import TrailCard from './TrailCard.astro';
+import { CATEGORIES } from '../config/site';
+import { formatLabel, type RatingStats } from '../lib/trails';
+
+interface Props {
+  trails: CollectionEntry<'trails'>[];
+  ratings: Map<string, RatingStats>;
+  idPrefix?: string;
+}
+
+const { trails, ratings, idPrefix = 'dir' } = Astro.props;
+
+const distinctAreas = [
+  ...new Set(trails.map((t) => t.data.area).filter((a): a is string => Boolean(a))),
+].sort((a, b) => formatLabel(a).localeCompare(formatLabel(b)));
+---
+
+<div class="trail-directory" data-directory-root={idPrefix}>
+  <div class="dir-toolbar">
+    <div class="dir-search-wrap">
+      <label class="sr-only" for={`${idPrefix}-search`}>Search destinations</label>
+      <input
+        id={`${idPrefix}-search`}
+        type="search"
+        class="dir-search"
+        placeholder="Search by name, area, or category…"
+        autocomplete="off"
+      />
+    </div>
+    <span class="dir-count" data-dir-count>
+      {trails.length} {trails.length === 1 ? 'place' : 'places'}
+    </span>
+  </div>
+
+  {
+    distinctAreas.length > 1 && (
+      <div class="area-pills" role="group" aria-label="Filter by area">
+        <button type="button" class="area-pill active" data-area-filter="">
+          All areas
+        </button>
+        {distinctAreas.map((area) => (
+          <button type="button" class="area-pill" data-area-filter={area}>
+            {formatLabel(area)}
+          </button>
+        ))}
+      </div>
+    )
+  }
+
+  <div class="trail-grid">
+    {
+      trails.map((trail) => {
+        const searchBlob = [
+          trail.data.name,
+          trail.data.area ? formatLabel(trail.data.area) : '',
+          formatLabel(trail.data.region.id),
+          CATEGORIES[trail.data.category].label,
+          trail.data.postcode ?? '',
+        ]
+          .join(' ')
+          .toLowerCase();
+        return (
+          <div
+            class="trail-item"
+            data-search={searchBlob}
+            data-area={trail.data.area ?? ''}
+          >
+            <TrailCard trail={trail} rating={ratings.get(trail.id)} />
+          </div>
+        );
+      })
+    }
+  </div>
+
+  <p class="dir-empty" data-dir-empty hidden>
+    No destinations match your search.
+  </p>
+</div>
+
+<script>
+  const roots = document.querySelectorAll<HTMLElement>('[data-directory-root]');
+
+  for (const root of roots) {
+    const searchInput = root.querySelector<HTMLInputElement>('.dir-search');
+    const areaButtons = Array.from(
+      root.querySelectorAll<HTMLButtonElement>('[data-area-filter]')
+    );
+    const items = Array.from(root.querySelectorAll<HTMLElement>('.trail-item'));
+    const countEl = root.querySelector<HTMLElement>('[data-dir-count]');
+    const emptyEl = root.querySelector<HTMLElement>('[data-dir-empty]');
+
+    let activeArea = '';
+
+    function applyFilter(): void {
+      const query = (searchInput?.value ?? '').trim().toLowerCase();
+      let visible = 0;
+
+      for (const item of items) {
+        const matchesArea = !activeArea || item.dataset.area === activeArea;
+        const matchesQuery =
+          !query || (item.dataset.search ?? '').includes(query);
+        const show = matchesArea && matchesQuery;
+        item.hidden = !show;
+        if (show) visible += 1;
+      }
+
+      if (countEl) {
+        countEl.textContent = `${visible} of ${items.length} ${items.length === 1 ? 'place' : 'places'}`;
+      }
+      if (emptyEl) {
+        emptyEl.hidden = visible > 0;
+      }
+    }
+
+    searchInput?.addEventListener('input', applyFilter);
+
+    for (const btn of areaButtons) {
+      btn.addEventListener('click', () => {
+        activeArea = btn.dataset.areaFilter ?? '';
+        for (const other of areaButtons) {
+          other.classList.toggle('active', other === btn);
+        }
+        applyFilter();
+      });
+    }
+  }
+</script>
+
+<style>
+  .dir-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .dir-search-wrap {
+    flex: 1 1 280px;
+    max-width: 440px;
+  }
+
+  .dir-search {
+    width: 100%;
+    padding: 0.48rem 0.75rem;
+    font-size: 0.92rem;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+  }
+
+  .dir-search:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .dir-count {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .area-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+  }
+
+  .area-pill {
+    padding: 0.25rem 0.65rem;
+    font-size: 0.82rem;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+
+  .area-pill:hover {
+    border-color: var(--border-strong);
+  }
+
+  .area-pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+
+  .trail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+
+  .trail-item[hidden] {
+    display: none;
+  }
+
+  .trail-item :global(.trail-card) {
+    height: 100%;
+  }
+
+  .dir-empty {
+    margin: 1rem 0 0;
+    padding: 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--muted);
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>
