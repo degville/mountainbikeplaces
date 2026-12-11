@@ -1,8 +1,8 @@
 export const SITE = {
   name: 'mountainbikeplaces.com',
-  title: 'mountainbikeplaces.com — UK Mountain Bike Trails, Bike Parks & Natural Epics',
+  title: 'mountainbikeplaces.com — Mountain Bike Trails, Bike Parks & Natural Epics',
   description:
-    'A fast, open-data directory and interactive map of mountain bike trail centres, bike parks, natural epics, and pump tracks across the UK and beyond.',
+    'A fast, open-data directory and interactive map of mountain bike trail centres, bike parks, natural epics, and pump tracks with curated human reviews.',
   domain: 'mountainbikeplaces.com',
   url: 'https://mountainbikeplaces.com',
 } as const;
