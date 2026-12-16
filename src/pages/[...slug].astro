@@ -1037,7 +1037,11 @@ const nearbyTrails = trailEntry ? getNearbyTrails(trailEntry, trails, 4) : [];
   }
 
   .gpx-strip :global(.gpx-card) {
-    flex: 0 0 min(295px, 82vw);
+    flex: 0 0 295px;
+    width: 295px;
+    max-width: 82vw;
+    min-width: 0;
+    box-sizing: border-box;
     scroll-snap-align: start;
   }
 
