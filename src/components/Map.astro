@@ -88,9 +88,14 @@ const GRADE_FILTERS = [
           </label>
         ))
       }
+      <label class="filter-pill gpx-filter-pill">
+        <input type="checkbox" id="filter-gpx" />
+        <span class="swatch" style="background-color: #1e6b6b;" aria-hidden="true" />
+        <span>GPX routes</span>
+      </label>
     </div>
     <span class="grade-filter-hint">
-      Select grades to show trail counts next to each pin
+      Select grades or GPX routes to show counts next to each pin
     </span>
   </div>
 </section>
@@ -124,6 +129,7 @@ const GRADE_FILTERS = [
     facilities: TrailFacilities | null;
     rating: number | null;
     reviewCount: number;
+    gpxCount?: number;
     url: string;
   }
 
@@ -152,6 +158,9 @@ const GRADE_FILTERS = [
   const nearMeBtn = document.getElementById('near-me-btn') as HTMLButtonElement | null;
   const upliftCheckbox = document.getElementById(
     'filter-uplift'
+  ) as HTMLInputElement | null;
+  const gpxCheckbox = document.getElementById(
+    'filter-gpx'
   ) as HTMLInputElement | null;
   const categoryCheckboxes = Array.from(
     document.querySelectorAll<HTMLInputElement>('input[name="category"]')
@@ -319,6 +328,7 @@ const GRADE_FILTERS = [
         categoryCheckboxes.filter((cb) => cb.checked).map((cb) => cb.value)
       );
       const includeUplift = upliftCheckbox ? upliftCheckbox.checked : true;
+      const requireGpx = gpxCheckbox ? gpxCheckbox.checked : false;
       const selectedGrades = gradeCheckboxes
         .filter((cb) => cb.checked)
         .map((cb) => cb.value);
@@ -333,6 +343,8 @@ const GRADE_FILTERS = [
         const props = feature.properties;
         if (!activeCategories.has(props.category)) continue;
         if (!includeUplift && props.facilities?.uplift) continue;
+        const gpxCount = props.gpxCount ?? 0;
+        if (requireGpx && gpxCount === 0) continue;
 
         let gradeCount = 0;
         if (selectedGrades.length > 0) {
@@ -340,11 +352,14 @@ const GRADE_FILTERS = [
           if (gradeCount === 0) continue;
         }
 
+        const badgeCount =
+          selectedGrades.length > 0 ? gradeCount : requireGpx ? gpxCount : 0;
+
         const [lon, lat] = feature.geometry.coordinates;
         const slug = CATEGORY_SLUGS[props.category] ?? 'default';
         const icon =
-          selectedGrades.length > 0
-            ? createCountedPinIcon(slug, gradeCount)
+          badgeCount > 0
+            ? createCountedPinIcon(slug, badgeCount)
             : (markerIcons[props.category] ?? markerIcons.default);
 
         const marker = L.marker([lat, lon], { icon });
@@ -405,6 +420,7 @@ const GRADE_FILTERS = [
       cb.addEventListener('change', renderMarkers);
     }
     upliftCheckbox?.addEventListener('change', renderMarkers);
+    gpxCheckbox?.addEventListener('change', renderMarkers);
     for (const cb of gradeCheckboxes) {
       cb.addEventListener('change', renderMarkers);
     }

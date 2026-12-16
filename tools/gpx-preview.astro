@@ -1,0 +1,1530 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import { SITE } from '../config/site';
+
+const trails = await getCollection('trails');
+const trailOptions = trails
+  .map((t) => ({ id: t.id, name: t.data.name }))
+  .sort((a, b) => a.name.localeCompare(b.name));
+---
+
+<Layout
+  title={`GPX Preview — ${SITE.name}`}
+  description="Preview and shortlist local GPX mountain bike routes on CyclOSM and OpenStreetMap — processed privately in your browser."
+>
+  <div class="gpx-page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">&larr; Back to map</a>
+    </nav>
+
+    <header class="gpx-header">
+      <h1>GPX route preview &amp; shortlist</h1>
+      <p class="lead">
+        Load a folder of <code>.gpx</code> files (like{' '}
+        <code>gpx-review</code>), step through them by destination, and{' '}
+        <strong>star</strong> the routes you want to keep. Add a title and
+        description for any starred route — everything is saved locally in your
+        browser.
+      </p>
+    </header>
+
+    <div id="drop-zone" class="drop-zone">
+      <input
+        type="file"
+        id="gpx-folder-input"
+        webkitdirectory
+        multiple
+        hidden
+      />
+      <input
+        type="file"
+        id="gpx-input"
+        accept=".gpx,application/gpx+xml,text/xml"
+        multiple
+        hidden
+      />
+      <p class="drop-title">
+        <button type="button" id="folder-btn" class="btn-action">
+          Choose folder
+        </button>
+        {' '}or{' '}
+        <button type="button" id="browse-btn" class="browse-btn">
+          select files
+        </button>
+        {' '}or drop <code>.gpx</code> files here
+      </p>
+      <p class="drop-hint">
+        Shortcuts (outside text fields): <kbd>↓</kbd>/<kbd>↑</kbd> (or{' '}
+        <kbd>J</kbd>/<kbd>K</kbd>) to step · <kbd>S</kbd> to star/unstar
+      </p>
+    </div>
+
+    <div class="preview-layout">
+      <div class="map-column">
+        <div id="gpx-map" class="gpx-map-canvas"></div>
+
+        <div id="elev-card" class="elev-card" hidden>
+          <div class="elev-header">
+            <strong id="elev-title">Elevation profile</strong>
+            <span id="elev-stats" class="elev-stats"></span>
+          </div>
+          <svg
+            id="elev-svg"
+            viewBox="0 0 600 110"
+            preserveAspectRatio="none"
+            class="elev-svg"
+            aria-label="GPX elevation profile"
+          ></svg>
+        </div>
+
+        <div id="meta-card" class="meta-card" data-trails={JSON.stringify(trailOptions)} hidden>
+          <div class="meta-card-header">
+            <strong>Route details</strong>
+            <span id="meta-file" class="meta-file"></span>
+          </div>
+          <div class="meta-fields">
+            <label class="meta-field">
+              <span>Location type</span>
+              <select id="meta-assoc-type">
+                <option value="existing">Existing / saved location</option>
+                <option value="new">Create new location</option>
+                <option value="epic">One-off epic</option>
+              </select>
+            </label>
+            <label id="meta-existing-wrap" class="meta-field">
+              <span>Location</span>
+              <select id="meta-existing-trail"></select>
+            </label>
+            <label id="meta-new-wrap" class="meta-field" hidden>
+              <span>New location name</span>
+              <input
+                type="text"
+                id="meta-new-location"
+                placeholder="e.g. Swaledale — Fremington Edge"
+              />
+            </label>
+            <label class="meta-field">
+              <span>Title</span>
+              <input
+                type="text"
+                id="meta-title-input"
+                placeholder="e.g. Altura North & South Loop"
+              />
+            </label>
+            <label class="meta-field">
+              <span>Description</span>
+              <textarea
+                id="meta-desc-input"
+                rows="2"
+                placeholder="Short notes on the route, trailhead, or highlights…"
+              ></textarea>
+            </label>
+            <div class="trim-controls">
+              <div class="trim-row">
+                <label for="trim-start-input">
+                  Trim start: <strong id="trim-start-val">0.0 km</strong>
+                </label>
+                <input
+                  type="range"
+                  id="trim-start-input"
+                  min="0"
+                  max="10"
+                  step="0.1"
+                  value="0"
+                />
+              </div>
+              <div class="trim-row">
+                <label for="trim-end-input">
+                  Trim end: <strong id="trim-end-val">0.0 km</strong>
+                </label>
+                <input
+                  type="range"
+                  id="trim-end-input"
+                  min="0"
+                  max="10"
+                  step="0.1"
+                  value="0"
+                />
+              </div>
+              <div class="trim-actions">
+                <button type="button" id="reset-trim-btn" class="small-btn">
+                  Reset trim
+                </button>
+                <button type="button" id="download-gpx-btn" class="small-btn">
+                  Download trimmed GPX
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="tracks-panel" aria-label="Loaded GPX tracks">
+        <div class="tracks-header">
+          <h2>Tracks (<span id="track-count">0</span>)</h2>
+          <div class="tracks-header-actions">
+            <span id="starred-count" class="starred-badge">★ 0</span>
+            <button type="button" id="download-starred-btn" class="small-btn" hidden>
+              Download ★ JSON
+            </button>
+            <button type="button" id="copy-starred-btn" class="small-btn" hidden>
+              Copy ★ JSON
+            </button>
+            <button type="button" id="clear-btn" class="small-btn" hidden>
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <div class="tracks-filters">
+          <select id="dest-filter" class="dest-select" aria-label="Filter by destination">
+            <option value="all">All destinations</option>
+          </select>
+          <label class="filter-check">
+            <input type="checkbox" id="starred-only" />
+            <span>Starred only</span>
+          </label>
+          <label class="filter-check">
+            <input type="checkbox" id="solo-mode" checked />
+            <span>Solo selected</span>
+          </label>
+        </div>
+
+        <ul id="track-list" class="track-list">
+          <li class="track-empty">No GPX files loaded yet.</li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  import L from 'leaflet';
+  import 'leaflet/dist/leaflet.css';
+
+  interface TrackPoint {
+    lat: number;
+    lon: number;
+    ele: number | null;
+  }
+
+  type AssocType = 'existing' | 'new' | 'epic';
+
+  interface SavedTrackState {
+    starred?: boolean;
+    title?: string;
+    description?: string;
+    assocType?: AssocType;
+    existingTrailId?: string;
+    newLocationName?: string;
+    trimStartKm?: number;
+    trimEndKm?: number;
+  }
+
+  interface LoadedTrack {
+    id: string;
+    key: string;
+    destination: string;
+    fileName: string;
+    name: string;
+    customTitle: string;
+    description: string;
+    assocType: AssocType;
+    existingTrailId: string;
+    newLocationName: string;
+    trimStartKm: number;
+    trimEndKm: number;
+    color: string;
+    pts: TrackPoint[];
+    cumKm: number[];
+    totalKm: number;
+    distanceKm: number;
+    elevGainM: number;
+    minEleM: number | null;
+    maxEleM: number | null;
+    gapKm: number;
+    polyline: L.Polyline;
+    startMarker: L.CircleMarker;
+    endMarker: L.CircleMarker;
+    layer: L.FeatureGroup;
+    starred: boolean;
+  }
+
+  const STORAGE_KEY = 'gpx-preview-state-v2';
+  const LEGACY_STARRED_KEY = 'gpx-preview-starred-v1';
+
+  function loadSavedState(): Record<string, SavedTrackState> {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+      // Migrate v1 starred array if present
+      const legacyRaw = localStorage.getItem(LEGACY_STARRED_KEY);
+      if (legacyRaw) {
+        const arr = JSON.parse(legacyRaw) as string[];
+        const migrated: Record<string, SavedTrackState> = {};
+        for (const k of arr) migrated[k] = { starred: true };
+        return migrated;
+      }
+      return {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveState(state: Record<string, SavedTrackState>): void {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {}
+  }
+
+  const savedState = loadSavedState();
+
+  const TRACK_COLORS = [
+    '#1e6b6b',
+    '#b86b1b',
+    '#6b3d5c',
+    '#b6422a',
+    '#2b5b7a',
+    '#234f32',
+    '#7a5230',
+  ];
+
+  const cyclosm = L.tileLayer(
+    'https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png',
+    {
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors | <a href="https://www.cyclosm.org/">CyclOSM</a>',
+      maxZoom: 20,
+    }
+  );
+
+  const osmStandard = L.tileLayer(
+    'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    {
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      maxZoom: 19,
+    }
+  );
+
+  const map = L.map('gpx-map', {
+    center: [54.4, -3.0],
+    zoom: 6,
+    layers: [cyclosm],
+  });
+
+  L.control
+    .layers(
+      {
+        'CyclOSM (Trails & Contours)': cyclosm,
+        'OpenStreetMap Standard': osmStandard,
+      },
+      undefined,
+      { position: 'topright' }
+    )
+    .addTo(map);
+
+  const dropZone = document.getElementById('drop-zone')!;
+  const folderInput = document.getElementById('gpx-folder-input') as HTMLInputElement;
+  const fileInput = document.getElementById('gpx-input') as HTMLInputElement;
+  const folderBtn = document.getElementById('folder-btn')!;
+  const browseBtn = document.getElementById('browse-btn')!;
+  const clearBtn = document.getElementById('clear-btn') as HTMLButtonElement;
+  const downloadStarredBtn = document.getElementById('download-starred-btn') as HTMLButtonElement;
+  const copyStarredBtn = document.getElementById('copy-starred-btn') as HTMLButtonElement;
+  const starredCountEl = document.getElementById('starred-count')!;
+  const trackCountEl = document.getElementById('track-count')!;
+  const trackListEl = document.getElementById('track-list')!;
+  const destFilter = document.getElementById('dest-filter') as HTMLSelectElement;
+  const starredOnlyEl = document.getElementById('starred-only') as HTMLInputElement;
+  const soloModeEl = document.getElementById('solo-mode') as HTMLInputElement;
+  const elevCard = document.getElementById('elev-card')!;
+  const elevTitle = document.getElementById('elev-title')!;
+  const elevStats = document.getElementById('elev-stats')!;
+  const elevSvg = document.getElementById('elev-svg')!;
+  const metaCard = document.getElementById('meta-card')!;
+  const metaFileEl = document.getElementById('meta-file')!;
+  const metaAssocType = document.getElementById('meta-assoc-type') as HTMLSelectElement;
+  const metaExistingWrap = document.getElementById('meta-existing-wrap')!;
+  const metaExistingTrail = document.getElementById('meta-existing-trail') as HTMLSelectElement;
+  const metaNewWrap = document.getElementById('meta-new-wrap')!;
+  const metaNewLocation = document.getElementById('meta-new-location') as HTMLInputElement;
+  const metaTitleInput = document.getElementById('meta-title-input') as HTMLInputElement;
+  const metaDescInput = document.getElementById('meta-desc-input') as HTMLTextAreaElement;
+  const trimStartInput = document.getElementById('trim-start-input') as HTMLInputElement;
+  const trimEndInput = document.getElementById('trim-end-input') as HTMLInputElement;
+  const trimStartVal = document.getElementById('trim-start-val')!;
+  const trimEndVal = document.getElementById('trim-end-val')!;
+  const resetTrimBtn = document.getElementById('reset-trim-btn')!;
+  const downloadGpxBtn = document.getElementById('download-gpx-btn')!;
+
+  const trailOptions = JSON.parse(metaCard.dataset.trails || '[]') as {
+    id: string;
+    name: string;
+  }[];
+  const knownTrailIds = new Set(trailOptions.map((t) => t.id));
+  const NEW_LOC_PREFIX = 'new::';
+
+  function getPendingNewLocations(): string[] {
+    const names = new Set<string>();
+    for (const s of Object.values(savedState)) {
+      if (s.assocType === 'new' && s.newLocationName?.trim()) {
+        names.add(s.newLocationName.trim());
+      }
+    }
+    for (const t of tracks) {
+      if (t.assocType === 'new' && t.newLocationName.trim()) {
+        names.add(t.newLocationName.trim());
+      }
+    }
+    return Array.from(names).sort((a, b) => a.localeCompare(b));
+  }
+
+  function rebuildLocationSelect(selectedValue?: string): void {
+    const pending = getPendingNewLocations();
+    const prev = selectedValue ?? metaExistingTrail.value;
+    metaExistingTrail.innerHTML = '';
+
+    if (pending.length > 0) {
+      const grpNew = document.createElement('optgroup');
+      grpNew.label = 'New locations (pending)';
+      for (const name of pending) {
+        const opt = document.createElement('option');
+        opt.value = `${NEW_LOC_PREFIX}${name}`;
+        opt.textContent = `${name} (new)`;
+        grpNew.appendChild(opt);
+      }
+      metaExistingTrail.appendChild(grpNew);
+    }
+
+    const grpExisting = document.createElement('optgroup');
+    grpExisting.label = 'Established locations';
+    for (const t of trailOptions) {
+      const opt = document.createElement('option');
+      opt.value = t.id;
+      opt.textContent = t.name;
+      grpExisting.appendChild(opt);
+    }
+    metaExistingTrail.appendChild(grpExisting);
+
+    if (prev) {
+      metaExistingTrail.value = prev;
+    }
+  }
+
+  const tracks: LoadedTrack[] = [];
+  let selectedId: string | null = null;
+
+  function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
+    const r = 6371;
+    const p1 = (lat1 * Math.PI) / 180;
+    const p2 = (lat2 * Math.PI) / 180;
+    const dp = ((lat2 - lat1) * Math.PI) / 180;
+    const dl = ((lon2 - lon1) * Math.PI) / 180;
+    const a =
+      Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
+    return 2 * r * Math.asin(Math.sqrt(a));
+  }
+
+  function isImperial(): boolean {
+    return document.documentElement.dataset.unit === 'imperial';
+  }
+
+  function fmtDist(km: number): string {
+    return isImperial()
+      ? `${(km * 0.621371).toFixed(1)} mi`
+      : `${km.toFixed(1)} km`;
+  }
+
+  function fmtEle(m: number): string {
+    return isImperial() ? `${Math.round(m * 3.28084)} ft` : `${Math.round(m)} m`;
+  }
+
+  function inferDestination(file: File): { key: string; destination: string } {
+    const rel = (file as File & { webkitRelativePath?: string }).webkitRelativePath || '';
+    if (rel) {
+      const parts = rel.split('/').filter(Boolean);
+      if (parts.length >= 2) {
+        const dest = parts[parts.length - 2];
+        const key = `${dest}/${file.name}`;
+        return { key, destination: dest };
+      }
+    }
+    return { key: file.name, destination: 'other' };
+  }
+
+  function parseGpx(xmlText: string, fileName: string): { name: string; pts: TrackPoint[] } {
+    const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+    const nameEl = doc.querySelector('trk > name') ?? doc.querySelector('metadata > name');
+    const name = nameEl?.textContent?.trim() || fileName.replace(/\.gpx$/i, '');
+
+    let ptEls = Array.from(doc.querySelectorAll('trkpt'));
+    if (ptEls.length === 0) {
+      ptEls = Array.from(doc.querySelectorAll('rtept'));
+    }
+
+    const pts: TrackPoint[] = [];
+    for (const el of ptEls) {
+      const lat = Number(el.getAttribute('lat'));
+      const lon = Number(el.getAttribute('lon'));
+      if (Number.isNaN(lat) || Number.isNaN(lon)) continue;
+      const eleText = el.querySelector('ele')?.textContent;
+      const ele =
+        eleText !== null && eleText !== undefined && !Number.isNaN(Number(eleText))
+          ? Number(eleText)
+          : null;
+      pts.push({ lat, lon, ele });
+    }
+    return { name, pts };
+  }
+
+  function getTrimmedPts(track: LoadedTrack): TrackPoint[] {
+    const startKm = track.trimStartKm;
+    const endLimitKm = track.totalKm - track.trimEndKm;
+    if (startKm <= 0 && track.trimEndKm <= 0) return track.pts;
+    let startIdx = 0;
+    while (startIdx < track.pts.length - 2 && track.cumKm[startIdx] < startKm) {
+      startIdx++;
+    }
+    let endIdx = track.pts.length - 1;
+    while (endIdx > startIdx + 1 && track.cumKm[endIdx] > endLimitKm) {
+      endIdx--;
+    }
+    return track.pts.slice(startIdx, endIdx + 1);
+  }
+
+  function applyTrackTrim(track: LoadedTrack): void {
+    const activePts = getTrimmedPts(track);
+    let distanceKm = 0;
+    let elevGainM = 0;
+    let minEleM: number | null = activePts[0]?.ele ?? null;
+    let maxEleM: number | null = activePts[0]?.ele ?? null;
+
+    for (let i = 1; i < activePts.length; i++) {
+      distanceKm += haversineKm(
+        activePts[i - 1].lat,
+        activePts[i - 1].lon,
+        activePts[i].lat,
+        activePts[i].lon
+      );
+      const e = activePts[i].ele;
+      const prev = activePts[i - 1].ele;
+      if (e !== null) {
+        minEleM = minEleM === null ? e : Math.min(minEleM, e);
+        maxEleM = maxEleM === null ? e : Math.max(maxEleM, e);
+        if (prev !== null && e > prev) elevGainM += e - prev;
+      }
+    }
+
+    track.distanceKm = distanceKm;
+    track.elevGainM = elevGainM;
+    track.minEleM = minEleM;
+    track.maxEleM = maxEleM;
+    track.gapKm = haversineKm(
+      activePts[0].lat,
+      activePts[0].lon,
+      activePts[activePts.length - 1].lat,
+      activePts[activePts.length - 1].lon
+    );
+
+    track.polyline.setLatLngs(activePts.map((p) => [p.lat, p.lon]));
+    track.startMarker.setLatLng([activePts[0].lat, activePts[0].lon]);
+    track.endMarker.setLatLng([
+      activePts[activePts.length - 1].lat,
+      activePts[activePts.length - 1].lon,
+    ]);
+  }
+
+  function addTrack(fileName: string, key: string, destination: string, xmlText: string): LoadedTrack | null {
+    if (tracks.some((t) => t.key === key)) return null;
+
+    const { name, pts } = parseGpx(xmlText, fileName);
+    if (pts.length < 2) return null;
+
+    const cumKm: number[] = [0];
+    for (let i = 1; i < pts.length; i++) {
+      cumKm.push(
+        cumKm[i - 1] + haversineKm(pts[i - 1].lat, pts[i - 1].lon, pts[i].lat, pts[i].lon)
+      );
+    }
+    const totalKm = cumKm[cumKm.length - 1];
+
+    const color = TRACK_COLORS[tracks.length % TRACK_COLORS.length];
+    const latLngs: L.LatLngExpression[] = pts.map((p) => [p.lat, p.lon]);
+    const layer = L.featureGroup();
+
+    const polyline = L.polyline(latLngs, {
+      color,
+      weight: 4,
+      opacity: 0.9,
+    });
+    layer.addLayer(polyline);
+
+    const startMarker = L.circleMarker([pts[0].lat, pts[0].lon], {
+      radius: 6,
+      color: '#ffffff',
+      weight: 2,
+      fillColor: '#234f32',
+      fillOpacity: 1,
+    }).bindTooltip(`Start: ${name}`);
+
+    const endMarker = L.circleMarker([pts[pts.length - 1].lat, pts[pts.length - 1].lon], {
+      radius: 6,
+      color: '#ffffff',
+      weight: 2,
+      fillColor: '#b6422a',
+      fillOpacity: 1,
+    }).bindTooltip(`Finish: ${name}`);
+
+    layer.addLayer(startMarker);
+    layer.addLayer(endMarker);
+
+    const prevSaved = savedState[key] ?? {};
+    const defaultTrailId = knownTrailIds.has(destination)
+      ? destination
+      : Array.from(knownTrailIds)[0] ?? '';
+    const defaultAssoc: AssocType = knownTrailIds.has(destination) ? 'existing' : 'new';
+    const track: LoadedTrack = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      key,
+      destination,
+      fileName,
+      name,
+      customTitle: prevSaved.title ?? '',
+      description: prevSaved.description ?? '',
+      assocType: prevSaved.assocType ?? defaultAssoc,
+      existingTrailId: prevSaved.existingTrailId ?? defaultTrailId,
+      newLocationName: prevSaved.newLocationName ?? '',
+      trimStartKm: prevSaved.trimStartKm ?? 0,
+      trimEndKm: prevSaved.trimEndKm ?? 0,
+      color,
+      pts,
+      cumKm,
+      totalKm,
+      distanceKm: totalKm,
+      elevGainM: 0,
+      minEleM: null,
+      maxEleM: null,
+      gapKm: 0,
+      polyline,
+      startMarker,
+      endMarker,
+      layer,
+      starred: Boolean(prevSaved.starred),
+    };
+    applyTrackTrim(track);
+    tracks.push(track);
+    return track;
+  }
+
+  function persistTrack(track: LoadedTrack): void {
+    const hasCustomAssoc =
+      track.assocType !== (knownTrailIds.has(track.destination) ? 'existing' : 'new') ||
+      Boolean(track.newLocationName);
+    const hasTrim = track.trimStartKm > 0 || track.trimEndKm > 0;
+    if (!track.starred && !track.customTitle && !track.description && !hasCustomAssoc && !hasTrim) {
+      delete savedState[track.key];
+    } else {
+      savedState[track.key] = {
+        starred: track.starred,
+        title: track.customTitle || undefined,
+        description: track.description || undefined,
+        assocType: track.assocType,
+        existingTrailId: track.assocType === 'existing' ? track.existingTrailId : undefined,
+        newLocationName: track.assocType === 'new' ? track.newLocationName || undefined : undefined,
+        trimStartKm: track.trimStartKm > 0 ? track.trimStartKm : undefined,
+        trimEndKm: track.trimEndKm > 0 ? track.trimEndKm : undefined,
+      };
+    }
+    saveState(savedState);
+  }
+
+  function getFilteredTracks(): LoadedTrack[] {
+    const dest = destFilter.value;
+    const onlyStarred = starredOnlyEl.checked;
+    return tracks.filter((t) => {
+      if (dest !== 'all' && t.destination !== dest) return false;
+      if (onlyStarred && !t.starred) return false;
+      return true;
+    });
+  }
+
+  function syncMapLayers(filtered: LoadedTrack[], fitBounds = false): void {
+    const solo = soloModeEl.checked;
+    const filteredIds = new Set(filtered.map((t) => t.id));
+
+    for (const t of tracks) {
+      const shouldShow = filteredIds.has(t.id) && (!solo || t.id === selectedId);
+      if (shouldShow) {
+        if (!map.hasLayer(t.layer)) t.layer.addTo(map);
+        const isSel = t.id === selectedId;
+        t.polyline.setStyle({
+          weight: isSel ? 4.5 : 3,
+          opacity: isSel ? 0.95 : 0.45,
+        });
+      } else if (map.hasLayer(t.layer)) {
+        map.removeLayer(t.layer);
+      }
+    }
+
+    if (fitBounds) {
+      const active = filtered.find((t) => t.id === selectedId);
+      if (solo && active) {
+        map.fitBounds(active.layer.getBounds(), { padding: [30, 30] });
+      } else if (filtered.length > 0) {
+        const group = L.featureGroup(filtered.map((t) => t.layer));
+        map.fitBounds(group.getBounds(), { padding: [30, 30] });
+      }
+    }
+  }
+
+  function renderElevation(track: LoadedTrack | undefined): void {
+    if (!track) {
+      elevCard.hidden = true;
+      return;
+    }
+    const activePts = getTrimmedPts(track);
+    const eles = activePts.map((p) => p.ele).filter((e): e is number => e !== null);
+    if (eles.length < 2 || track.minEleM === null || track.maxEleM === null) {
+      elevCard.hidden = true;
+      return;
+    }
+
+    elevCard.hidden = false;
+    elevTitle.textContent = track.customTitle || track.name;
+    elevStats.textContent = `${fmtDist(track.distanceKm)} · +${fmtEle(track.elevGainM)} climb · ${fmtEle(track.minEleM)}–${fmtEle(track.maxEleM)}`;
+
+    const w = 600;
+    const h = 110;
+    const padX = 6;
+    const padTop = 8;
+    const padBottom = 8;
+    const minE = track.minEleM;
+    const spanE = Math.max(10, track.maxEleM - minE);
+
+    const step = Math.max(1, Math.floor(activePts.length / 240));
+    const sampled: TrackPoint[] = [];
+    for (let i = 0; i < activePts.length; i += step) {
+      if (activePts[i].ele !== null) sampled.push(activePts[i]);
+    }
+    const last = activePts[activePts.length - 1];
+    if (last.ele !== null && sampled[sampled.length - 1] !== last) {
+      sampled.push(last);
+    }
+
+    const coords = sampled.map((pt, idx) => {
+      const x = padX + (idx / Math.max(1, sampled.length - 1)) * (w - padX * 2);
+      const norm = ((pt.ele ?? minE) - minE) / spanE;
+      const y = h - padBottom - norm * (h - padTop - padBottom);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    });
+
+    const areaPoints = `${padX},${h - padBottom} ${coords.join(' ')} ${(w - padX).toFixed(1)},${h - padBottom}`;
+    elevSvg.innerHTML = `
+      <polygon points="${areaPoints}" fill="${track.color}" fill-opacity="0.18" />
+      <polyline points="${coords.join(' ')}" fill="none" stroke="${track.color}" stroke-width="2" />
+    `;
+  }
+
+  function syncAssocVisibility(assocType: AssocType): void {
+    metaExistingWrap.hidden = assocType !== 'existing';
+    metaNewWrap.hidden = assocType !== 'new';
+  }
+
+  function renderMetadataEditor(track: LoadedTrack | undefined): void {
+    if (!track) {
+      metaCard.hidden = true;
+      return;
+    }
+    metaCard.hidden = false;
+    metaFileEl.textContent = track.key;
+    const isPendingPick =
+      track.assocType === 'existing' && track.existingTrailId.startsWith(NEW_LOC_PREFIX);
+    const selectVal = isPendingPick
+      ? track.existingTrailId
+      : track.existingTrailId;
+    rebuildLocationSelect(selectVal);
+    metaAssocType.value = track.assocType;
+    if (selectVal) metaExistingTrail.value = selectVal;
+    metaNewLocation.value = track.newLocationName;
+    syncAssocVisibility(track.assocType);
+    metaTitleInput.value = track.customTitle;
+    metaDescInput.value = track.description;
+
+    const maxTrim = Math.max(0.5, Number((track.totalKm * 0.45).toFixed(1)));
+    trimStartInput.max = String(maxTrim);
+    trimEndInput.max = String(maxTrim);
+    trimStartInput.value = String(Math.min(track.trimStartKm, maxTrim));
+    trimEndInput.value = String(Math.min(track.trimEndKm, maxTrim));
+    trimStartVal.textContent = fmtDist(track.trimStartKm);
+    trimEndVal.textContent = fmtDist(track.trimEndKm);
+  }
+
+  function updateDestinationDropdown(): void {
+    const prev = destFilter.value;
+    const counts = new Map<string, number>();
+    for (const t of tracks) {
+      counts.set(t.destination, (counts.get(t.destination) ?? 0) + 1);
+    }
+
+    destFilter.innerHTML = `<option value="all">All destinations (${tracks.length})</option>`;
+    for (const [dest, count] of Array.from(counts.entries()).sort((a, b) => a[0].localeCompare(b[0]))) {
+      const opt = document.createElement('option');
+      opt.value = dest;
+      opt.textContent = `${dest} (${count})`;
+      destFilter.appendChild(opt);
+    }
+
+    if (prev !== 'all' && counts.has(prev)) {
+      destFilter.value = prev;
+    }
+  }
+
+  function toggleStar(track: LoadedTrack): void {
+    track.starred = !track.starred;
+    persistTrack(track);
+    renderUI(false);
+  }
+
+  function renderUI(fitBounds = false): void {
+    const filtered = getFilteredTracks();
+    if (!filtered.some((t) => t.id === selectedId)) {
+      selectedId = filtered[0]?.id ?? null;
+    }
+
+    const totalStarred = tracks.filter((t) => t.starred).length;
+    starredCountEl.textContent = `★ ${totalStarred}`;
+    downloadStarredBtn.hidden = totalStarred === 0;
+    copyStarredBtn.hidden = totalStarred === 0;
+    clearBtn.hidden = tracks.length === 0;
+    trackCountEl.textContent = String(filtered.length);
+
+    syncMapLayers(filtered, fitBounds);
+
+    if (filtered.length === 0) {
+      trackListEl.innerHTML =
+        tracks.length === 0
+          ? '<li class="track-empty">No GPX files loaded yet.</li>'
+          : '<li class="track-empty">No tracks match the current filter.</li>';
+      renderElevation(undefined);
+      renderMetadataEditor(undefined);
+      return;
+    }
+
+    trackListEl.innerHTML = '';
+    for (const track of filtered) {
+      const li = document.createElement('li');
+      li.className = `track-item${track.id === selectedId ? ' is-selected' : ''}${track.starred ? ' is-starred' : ''}`;
+      li.dataset.trackId = track.id;
+
+      const starBtn = document.createElement('button');
+      starBtn.type = 'button';
+      starBtn.className = `star-btn${track.starred ? ' is-active' : ''}`;
+      starBtn.textContent = track.starred ? '★' : '☆';
+      starBtn.title = track.starred ? 'Remove star' : 'Star route to keep';
+      starBtn.ariaLabel = `Star ${track.customTitle || track.name}`;
+      starBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleStar(track);
+      });
+
+      const infoBtn = document.createElement('button');
+      infoBtn.type = 'button';
+      infoBtn.className = 'track-info-btn';
+      const displayTitle = track.customTitle || track.name;
+      const elePart = track.minEleM !== null ? ` · +${fmtEle(track.elevGainM)}` : '';
+      const hasNotes = track.description ? ' · has notes' : '';
+      infoBtn.innerHTML = `
+        <span class="track-name">${displayTitle.replace(/</g, '&lt;')}</span>
+        <span class="track-meta">${fmtDist(track.distanceKm)}${elePart} · gap ${fmtDist(track.gapKm)}${hasNotes}</span>
+      `;
+      infoBtn.addEventListener('click', () => {
+        selectedId = track.id;
+        renderUI(true);
+      });
+
+      li.appendChild(starBtn);
+      li.appendChild(infoBtn);
+      trackListEl.appendChild(li);
+    }
+
+    const active = filtered.find((t) => t.id === selectedId);
+    renderElevation(active);
+    renderMetadataEditor(active);
+
+    const selEl = trackListEl.querySelector('.track-item.is-selected');
+    selEl?.scrollIntoView({ block: 'nearest' });
+  }
+
+  metaAssocType.addEventListener('change', () => {
+    const active = tracks.find((t) => t.id === selectedId);
+    if (!active) return;
+    active.assocType = metaAssocType.value as AssocType;
+    syncAssocVisibility(active.assocType);
+    persistTrack(active);
+  });
+
+  metaExistingTrail.addEventListener('change', () => {
+    const active = tracks.find((t) => t.id === selectedId);
+    if (!active) return;
+    active.existingTrailId = metaExistingTrail.value;
+    persistTrack(active);
+  });
+
+  metaNewLocation.addEventListener('input', () => {
+    const active = tracks.find((t) => t.id === selectedId);
+    if (!active) return;
+    active.newLocationName = metaNewLocation.value;
+    persistTrack(active);
+    rebuildLocationSelect();
+  });
+
+  metaTitleInput.addEventListener('input', () => {
+    const active = tracks.find((t) => t.id === selectedId);
+    if (!active) return;
+    active.customTitle = metaTitleInput.value;
+    persistTrack(active);
+    elevTitle.textContent = active.customTitle || active.name;
+    const rowName = trackListEl.querySelector(
+      `.track-item[data-track-id="${active.id}"] .track-name`
+    );
+    if (rowName) rowName.textContent = active.customTitle || active.name;
+  });
+
+  metaDescInput.addEventListener('input', () => {
+    const active = tracks.find((t) => t.id === selectedId);
+    if (!active) return;
+    active.description = metaDescInput.value;
+    persistTrack(active);
+  });
+
+  function onTrimChange(): void {
+    const active = tracks.find((t) => t.id === selectedId);
+    if (!active) return;
+    let s = Number(trimStartInput.value);
+    let e = Number(trimEndInput.value);
+    // Keep at least 0.2 km of track
+    if (s + e > active.totalKm - 0.2) {
+      const cap = Math.max(0, active.totalKm - 0.2);
+      if (document.activeElement === trimStartInput) {
+        s = Math.max(0, Number((cap - e).toFixed(1)));
+        trimStartInput.value = String(s);
+      } else {
+        e = Math.max(0, Number((cap - s).toFixed(1)));
+        trimEndInput.value = String(e);
+      }
+    }
+    active.trimStartKm = s;
+    active.trimEndKm = e;
+    trimStartVal.textContent = fmtDist(s);
+    trimEndVal.textContent = fmtDist(e);
+    applyTrackTrim(active);
+    persistTrack(active);
+    renderElevation(active);
+    const rowMeta = trackListEl.querySelector(
+      `.track-item[data-track-id="${active.id}"] .track-meta`
+    );
+    if (rowMeta) {
+      const elePart = active.minEleM !== null ? ` · +${fmtEle(active.elevGainM)}` : '';
+      rowMeta.textContent = `${fmtDist(active.distanceKm)}${elePart} · gap ${fmtDist(active.gapKm)}`;
+    }
+  }
+
+  trimStartInput.addEventListener('input', onTrimChange);
+  trimEndInput.addEventListener('input', onTrimChange);
+
+  resetTrimBtn.addEventListener('click', () => {
+    const active = tracks.find((t) => t.id === selectedId);
+    if (!active) return;
+    trimStartInput.value = '0';
+    trimEndInput.value = '0';
+    active.trimStartKm = 0;
+    active.trimEndKm = 0;
+    trimStartVal.textContent = fmtDist(0);
+    trimEndVal.textContent = fmtDist(0);
+    applyTrackTrim(active);
+    persistTrack(active);
+    renderUI(false);
+  });
+
+  downloadGpxBtn.addEventListener('click', () => {
+    const active = tracks.find((t) => t.id === selectedId);
+    if (!active) return;
+    const pts = getTrimmedPts(active);
+    const title = (active.customTitle.trim() || active.name)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+    const lines = [
+      '<?xml version="1.0" encoding="utf-8"?>',
+      '<gpx version="1.1" creator="mountainbikeplaces.com" xmlns="http://www.topografix.com/GPX/1/1">',
+      '  <trk>',
+      `    <name>${title}</name>`,
+      '    <trkseg>',
+      ...pts.map((p) => {
+        const ele = p.ele !== null ? `<ele>${p.ele.toFixed(1)}</ele>` : '';
+        return `      <trkpt lat="${p.lat.toFixed(6)}" lon="${p.lon.toFixed(6)}">${ele}</trkpt>`;
+      }),
+      '    </trkseg>',
+      '  </trk>',
+      '</gpx>',
+    ];
+    const blob = new Blob([lines.join('\n')], { type: 'application/gpx+xml' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = active.fileName.replace(/\.gpx$/i, '-trimmed.gpx');
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  async function handleFiles(fileList: FileList | null): Promise<void> {
+    if (!fileList || fileList.length === 0) return;
+    const gpxFiles = Array.from(fileList)
+      .filter((f) => f.name.toLowerCase().endsWith('.gpx'))
+      .sort((a, b) => a.name.localeCompare(b.name));
+
+    for (const file of gpxFiles) {
+      const { key, destination } = inferDestination(file);
+      const text = await file.text();
+      addTrack(file.name, key, destination, text);
+    }
+    tracks.sort((a, b) => a.key.localeCompare(b.key));
+    updateDestinationDropdown();
+    renderUI(true);
+  }
+
+  folderBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    folderInput.click();
+  });
+
+  browseBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    fileInput.click();
+  });
+
+  folderInput.addEventListener('change', () => {
+    handleFiles(folderInput.files);
+    folderInput.value = '';
+  });
+
+  fileInput.addEventListener('change', () => {
+    handleFiles(fileInput.files);
+    fileInput.value = '';
+  });
+
+  dropZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropZone.classList.add('is-dragover');
+  });
+
+  dropZone.addEventListener('dragleave', () => {
+    dropZone.classList.remove('is-dragover');
+  });
+
+  dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('is-dragover');
+    handleFiles(e.dataTransfer?.files ?? null);
+  });
+
+  destFilter.addEventListener('change', () => renderUI(true));
+  starredOnlyEl.addEventListener('change', () => renderUI(true));
+  soloModeEl.addEventListener('change', () => renderUI(true));
+
+  clearBtn.addEventListener('click', () => {
+    for (const t of tracks) {
+      if (map.hasLayer(t.layer)) map.removeLayer(t.layer);
+    }
+    tracks.length = 0;
+    selectedId = null;
+    updateDestinationDropdown();
+    renderUI(false);
+  });
+
+  function buildStarredJson(): string {
+    const starred = tracks
+      .filter((t) => t.starred)
+      .map((t) => {
+        const isPendingRef =
+          t.assocType === 'existing' && t.existingTrailId.startsWith(NEW_LOC_PREFIX);
+        const effectiveType = isPendingRef ? 'new' : t.assocType;
+        const effectiveNewName = isPendingRef
+          ? t.existingTrailId.slice(NEW_LOC_PREFIX.length)
+          : t.newLocationName.trim();
+        return {
+          file: t.key,
+          location_type: effectiveType,
+          ...(effectiveType === 'existing' ? { trail_id: t.existingTrailId } : {}),
+          ...(effectiveType === 'new' ? { new_location: effectiveNewName } : {}),
+          title: t.customTitle.trim() || t.name,
+          description: t.description.trim(),
+          distance_km: Number(t.distanceKm.toFixed(1)),
+          elev_gain_m: Math.round(t.elevGainM),
+          ...(t.trimStartKm > 0 ? { trim_start_km: Number(t.trimStartKm.toFixed(1)) } : {}),
+          ...(t.trimEndKm > 0 ? { trim_end_km: Number(t.trimEndKm.toFixed(1)) } : {}),
+        };
+      });
+    return JSON.stringify(starred, null, 2);
+  }
+
+  downloadStarredBtn.addEventListener('click', () => {
+    const blob = new Blob([buildStarredJson()], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'starred-gpx.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  copyStarredBtn.addEventListener('click', async () => {
+    const text = buildStarredJson();
+    try {
+      await navigator.clipboard.writeText(text);
+      const orig = copyStarredBtn.textContent;
+      copyStarredBtn.textContent = 'Copied!';
+      setTimeout(() => {
+        copyStarredBtn.textContent = orig;
+      }, 1500);
+    } catch {
+      window.prompt('Copy starred routes JSON:', text);
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (
+      e.target instanceof HTMLInputElement ||
+      e.target instanceof HTMLTextAreaElement ||
+      e.target instanceof HTMLSelectElement
+    ) {
+      return;
+    }
+    const filtered = getFilteredTracks();
+    if (filtered.length === 0) return;
+    const idx = filtered.findIndex((t) => t.id === selectedId);
+
+    if (e.key === 'ArrowDown' || e.key === 'j' || e.key === 'J') {
+      e.preventDefault();
+      const next = filtered[(idx + 1) % filtered.length];
+      selectedId = next.id;
+      renderUI(true);
+    } else if (e.key === 'ArrowUp' || e.key === 'k' || e.key === 'K') {
+      e.preventDefault();
+      const prev = filtered[(idx - 1 + filtered.length) % filtered.length];
+      selectedId = prev.id;
+      renderUI(true);
+    } else if (e.key === 's' || e.key === 'S') {
+      e.preventDefault();
+      const active = filtered[idx];
+      if (active) toggleStar(active);
+    }
+  });
+
+  document.getElementById('unit-toggle')?.addEventListener('click', () => {
+    requestAnimationFrame(() => renderUI(false));
+  });
+
+  const paramUrl = new URLSearchParams(window.location.search).get('url');
+  if (paramUrl && paramUrl.startsWith('/')) {
+    fetch(paramUrl)
+      .then((res) => (res.ok ? res.text() : Promise.reject()))
+      .then((text) => {
+        const name = paramUrl.split('/').pop() ?? 'route.gpx';
+        addTrack(name, name, 'published', text);
+        updateDestinationDropdown();
+        renderUI(true);
+      })
+      .catch(() => {});
+  }
+</script>
+
+<style>
+  .gpx-page {
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 3rem;
+  }
+
+  .breadcrumb {
+    margin-bottom: 1rem;
+  }
+
+  .breadcrumb a {
+    color: var(--link);
+    text-decoration: none;
+    font-size: 0.9rem;
+  }
+
+  .breadcrumb a:hover {
+    text-decoration: underline;
+  }
+
+  .gpx-header h1 {
+    margin: 0 0 0.4rem;
+    font-size: 2rem;
+    font-weight: 300;
+  }
+
+  .lead {
+    margin: 0 0 1.25rem;
+    color: var(--muted);
+    max-width: 68ch;
+  }
+
+  .drop-zone {
+    border: 2px dashed var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: 0.9rem 1.25rem;
+    text-align: center;
+    margin-bottom: 1.25rem;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .drop-zone.is-dragover {
+    border-color: var(--accent);
+    background: var(--surface-muted);
+  }
+
+  .drop-title {
+    margin: 0 0 0.35rem;
+    font-size: 0.96rem;
+  }
+
+  .drop-hint {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .drop-hint kbd {
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 0.05rem 0.3rem;
+    font-size: 0.78rem;
+  }
+
+  .btn-action {
+    background: var(--accent);
+    color: var(--accent-contrast);
+    border: none;
+    border-radius: var(--radius);
+    padding: 0.38rem 0.85rem;
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .btn-action:hover {
+    opacity: 0.92;
+  }
+
+  .browse-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--link);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .preview-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  .map-column {
+    position: sticky;
+    top: 1rem;
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+    padding-right: 0.25rem;
+  }
+
+  @media (max-width: 900px) {
+    .preview-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .map-column {
+      position: static;
+      max-height: none;
+      overflow-y: visible;
+      padding-right: 0;
+    }
+  }
+
+  .gpx-map-canvas {
+    width: 100%;
+    height: 460px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface-muted);
+  }
+
+  .elev-card,
+  .meta-card {
+    margin-top: 0.75rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.75rem 0.95rem;
+  }
+
+  .elev-header,
+  .meta-card-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .elev-stats,
+  .meta-file {
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+
+  .elev-svg {
+    width: 100%;
+    height: 92px;
+    display: block;
+  }
+
+  .meta-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .meta-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .meta-field input,
+  .meta-field select,
+  .meta-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.4rem 0.55rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.86rem;
+    resize: vertical;
+  }
+
+  .meta-field input:focus,
+  .meta-field textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .trim-controls {
+    margin-top: 0.25rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .trim-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .trim-row strong {
+    color: var(--text);
+  }
+
+  .trim-row input[type='range'] {
+    width: 100%;
+    accent-color: var(--accent);
+  }
+
+  .trim-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.15rem;
+  }
+
+  .tracks-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem;
+  }
+
+  .tracks-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .tracks-header h2 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
+  .tracks-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .starred-badge {
+    background: var(--tint-ochre);
+    color: var(--tint-ochre-text);
+    padding: 0.15rem 0.45rem;
+    border-radius: var(--radius);
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  .small-btn {
+    background: var(--surface-muted);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 0.18rem 0.5rem;
+    font-size: 0.76rem;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .small-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .tracks-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 0.75rem;
+  }
+
+  .dest-select {
+    width: 100%;
+    padding: 0.35rem 0.5rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.84rem;
+  }
+
+  .filter-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .track-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .track-empty {
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+
+  .track-list :global(.track-item) {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+  }
+
+  .track-list :global(.track-item.is-selected) {
+    border-color: var(--accent);
+    background: var(--surface-muted);
+  }
+
+  .track-list :global(.track-item.is-starred) {
+    border-left: 3px solid #b86b1b;
+  }
+
+  .track-list :global(.star-btn) {
+    background: none;
+    border: none;
+    padding: 0 0.2rem;
+    font-size: 1.15rem;
+    line-height: 1;
+    color: var(--muted);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .track-list :global(.star-btn.is-active) {
+    color: #b86b1b;
+  }
+
+  .track-list :global(.track-info-btn) {
+    flex: 1;
+    min-width: 0;
+    background: none;
+    border: none;
+    padding: 0;
+    text-align: left;
+    color: var(--text);
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+  }
+
+  .track-list :global(.track-name) {
+    font-size: 0.84rem;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .track-list :global(.track-meta) {
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+</style>

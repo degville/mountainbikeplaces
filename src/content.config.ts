@@ -50,7 +50,13 @@ const trails = defineCollection({
       .array(
         z.object({
           label: z.string(),
-          url: z.string().url(),
+          url: z.string().min(1),
+          description: z.string().optional(),
+          distance_km: z.number().optional(),
+          elev_gain_m: z.number().optional(),
+          min_ele_m: z.number().optional(),
+          max_ele_m: z.number().optional(),
+          profile: z.array(z.number()).optional(),
         })
       )
       .optional(),

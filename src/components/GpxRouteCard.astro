@@ -1,0 +1,255 @@
+---
+interface Props {
+  label: string;
+  url: string;
+  description?: string;
+  distance_km?: number;
+  elev_gain_m?: number;
+  min_ele_m?: number;
+  max_ele_m?: number;
+  profile?: number[];
+}
+
+const {
+  label,
+  url,
+  description,
+  distance_km,
+  elev_gain_m,
+  min_ele_m,
+  max_ele_m,
+  profile = [],
+} = Astro.props;
+
+const hasRange = min_ele_m !== undefined && max_ele_m !== undefined;
+const diffM = hasRange ? Math.max(0, max_ele_m - min_ele_m) : undefined;
+
+const trimmedDesc = description?.trim() ?? '';
+const isUrlDesc = /^https?:\/\/\S+$/i.test(trimmedDesc);
+
+let polyPoints = '';
+let areaPoints = '';
+if (profile.length >= 2) {
+  const w = 320;
+  const h = 44;
+  const padX = 2;
+  const padY = 4;
+  const minVal = Math.min(...profile);
+  const maxVal = Math.max(...profile);
+  const span = Math.max(10, maxVal - minVal);
+  const coords = profile.map((ele, idx) => {
+    const x = padX + (idx / (profile.length - 1)) * (w - padX * 2);
+    const y = h - padY - ((ele - minVal) / span) * (h - padY * 2);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  });
+  polyPoints = coords.join(' ');
+  areaPoints = `${padX},${h - padY} ${polyPoints} ${(w - padX).toFixed(1)},${h - padY}`;
+}
+---
+
+<article class="gpx-card">
+  <div class="gpx-card-head">
+    <h3>{label}</h3>
+    {
+      distance_km !== undefined && (
+        <span class="gpx-dist-badge" data-km={distance_km}>
+          {distance_km} km
+        </span>
+      )
+    }
+  </div>
+
+  <p class="gpx-desc">
+    {trimmedDesc ? (
+      isUrlDesc ? (
+        <a href={trimmedDesc} target="_blank" rel="noopener noreferrer">
+          Official trail map / info ↗
+        </a>
+      ) : (
+        trimmedDesc
+      )
+    ) : (
+      <span aria-hidden="true">&nbsp;</span>
+    )}
+  </p>
+
+  <p class="gpx-stats-line">
+    {
+      elev_gain_m !== undefined && (
+        <>
+          <span data-m={elev_gain_m} data-prefix="+" data-suffix=" climb">
+            +{elev_gain_m} m climb
+          </span>
+        </>
+      )
+    }
+    {
+      hasRange && diffM !== undefined && (
+        <>
+          {' · '}Δ <span data-m={diffM}>{diffM} m</span>{' '}
+          <span class="gpx-range-sub">
+            (<span data-m={min_ele_m}>{min_ele_m} m</span>–
+            <span data-m={max_ele_m}>{max_ele_m} m</span>)
+          </span>
+        </>
+      )
+    }
+  </p>
+
+  {
+    polyPoints && (
+      <svg
+        viewBox="0 0 320 44"
+        preserveAspectRatio="none"
+        class="gpx-profile-svg"
+        role="img"
+        aria-label={`Elevation profile for ${label}`}
+      >
+        <polygon points={areaPoints} class="gpx-profile-area" />
+        <polyline points={polyPoints} class="gpx-profile-line" />
+      </svg>
+    )
+  }
+
+  <div class="gpx-actions">
+    <button
+      type="button"
+      class="gpx-map-btn"
+      data-gpx-url={url}
+      data-gpx-label={label}
+    >
+      Show on map
+    </button>
+    <a href={url} download class="gpx-download-link">
+      Download GPX
+    </a>
+  </div>
+</article>
+
+<style>
+  .gpx-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.65rem 0.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .gpx-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  .gpx-card-head h3 {
+    margin: 0;
+    font-size: 0.92rem;
+    font-weight: 500;
+    line-height: 1.25;
+  }
+
+  .gpx-dist-badge {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .gpx-desc {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.35;
+    min-height: 1.35em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .gpx-desc a {
+    color: var(--link);
+    text-decoration: none;
+  }
+
+  .gpx-desc a:hover {
+    text-decoration: underline;
+  }
+
+  .gpx-stats-line {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--text);
+  }
+
+  .gpx-range-sub {
+    color: var(--muted);
+  }
+
+  .gpx-profile-svg {
+    width: 100%;
+    height: 42px;
+    display: block;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .gpx-profile-area {
+    fill: var(--accent);
+    fill-opacity: 0.16;
+  }
+
+  .gpx-profile-line {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.75;
+  }
+
+  .gpx-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+    margin-top: auto;
+    padding-top: 0.1rem;
+  }
+
+  .gpx-map-btn {
+    background: var(--accent);
+    color: #ffffff;
+    border: none;
+    border-radius: var(--radius);
+    padding: 0.24rem 0.6rem;
+    font: inherit;
+    font-size: 0.76rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .gpx-map-btn:hover {
+    opacity: 0.92;
+  }
+
+  .gpx-map-btn.is-active {
+    background: var(--surface-muted);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+  }
+
+  .gpx-download-link {
+    font-size: 0.76rem;
+    color: var(--link);
+    text-decoration: none;
+    padding: 0.22rem 0.5rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+  }
+
+  .gpx-download-link:hover {
+    border-color: var(--accent);
+    text-decoration: underline;
+  }
+</style>

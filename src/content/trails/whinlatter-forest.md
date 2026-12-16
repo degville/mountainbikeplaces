@@ -16,6 +16,15 @@ routes:
   pro_line: false
 facilities:
   uplift: false
+gpx_files:
+  - label: "Altura North & South Loop"
+    url: "/gpx/whinlatter-forest/altura-north-south-loop.gpx"
+    description: "https://www.forestryengland.uk/sites/default/files/documents/Whinlatter%20MTB%20counter%20top%20map%202019%20%28350%20x%20500%29.pdf"
+    distance_km: 22.5
+    elev_gain_m: 725
+    min_ele_m: 304
+    max_ele_m: 520
+    profile: [329, 324, 319, 318, 312, 306, 330, 345, 361, 377, 400, 412, 397, 377, 361, 347, 322, 308, 327, 358, 381, 404, 447, 470, 484, 496, 490, 489, 484, 478, 476, 486, 493, 482, 463, 458, 449, 450, 423, 429, 414, 372, 341, 325, 325, 326, 336, 353, 362, 377, 396, 419, 435, 448, 466, 488, 502, 510, 505, 494, 479, 464, 436, 415, 399, 365, 344, 322, 320, 327, 330, 330, 364, 408, 434, 420, 386, 367, 334, 327]
 ---
 Whinlatter Forest is England's only true mountain forest, offering purpose-built singletrack and big Lake District fell views from the Whinlatter Visitor Centre:
 

@@ -81,6 +81,88 @@ const { lat, lon, name } = Astro.props;
     L.marker([lat, lon], { icon: pinIcon })
       .addTo(map)
       .bindPopup(`<strong>${name.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</strong>`);
+
+    let activeGpxLayer: L.FeatureGroup | null = null;
+    let activeGpxUrl: string | null = null;
+
+    function clearGpxOverlay(): void {
+      if (activeGpxLayer) {
+        map.removeLayer(activeGpxLayer);
+        activeGpxLayer = null;
+      }
+      activeGpxUrl = null;
+      for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-gpx-url]')) {
+        btn.classList.remove('is-active');
+        btn.textContent = 'Show on map';
+      }
+    }
+
+    async function showGpxOnMap(url: string, label: string, btn: HTMLButtonElement): Promise<void> {
+      if (activeGpxUrl === url) {
+        clearGpxOverlay();
+        return;
+      }
+
+      clearGpxOverlay();
+      btn.textContent = 'Loading…';
+
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const xmlText = await res.text();
+        const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+        const ptEls = Array.from(doc.querySelectorAll('trkpt, rtept'));
+        const latLngs: [number, number][] = [];
+        for (const pt of ptEls) {
+          const plat = Number(pt.getAttribute('lat'));
+          const plon = Number(pt.getAttribute('lon'));
+          if (!Number.isNaN(plat) && !Number.isNaN(plon)) {
+            latLngs.push([plat, plon]);
+          }
+        }
+        if (latLngs.length < 2) return;
+
+        const group = L.featureGroup();
+        L.polyline(latLngs, { color: '#b6422a', weight: 4, opacity: 0.92 }).addTo(group);
+        L.circleMarker(latLngs[0], {
+          radius: 6,
+          color: '#ffffff',
+          weight: 2,
+          fillColor: '#234f32',
+          fillOpacity: 1,
+        })
+          .bindTooltip(`Start: ${label}`)
+          .addTo(group);
+        L.circleMarker(latLngs[latLngs.length - 1], {
+          radius: 6,
+          color: '#ffffff',
+          weight: 2,
+          fillColor: '#b6422a',
+          fillOpacity: 1,
+        })
+          .bindTooltip(`Finish: ${label}`)
+          .addTo(group);
+
+        group.addTo(map);
+        activeGpxLayer = group;
+        activeGpxUrl = url;
+        btn.classList.add('is-active');
+        btn.textContent = 'Hide from map';
+
+        map.fitBounds(group.getBounds(), { padding: [28, 28] });
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } catch {
+        btn.textContent = 'Show on map';
+      }
+    }
+
+    for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-gpx-url]')) {
+      btn.addEventListener('click', () => {
+        const url = btn.dataset.gpxUrl;
+        const label = btn.dataset.gpxLabel ?? 'Route';
+        if (url) showGpxOnMap(url, label, btn);
+      });
+    }
   }
 </script>
 

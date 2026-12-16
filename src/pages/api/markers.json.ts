@@ -33,6 +33,7 @@ export const GET: APIRoute = async () => {
         facilities: trail.data.facilities ?? null,
         rating: stats?.average ?? null,
         reviewCount: stats?.count ?? 0,
+        gpxCount: trail.data.gpx_files?.length ?? 0,
         url: trailUrl(trail),
       },
     };

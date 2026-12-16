@@ -11,6 +11,7 @@ interface Props {
 
 const { trail, rating } = Astro.props;
 const cat = CATEGORIES[trail.data.category];
+const gpxCount = trail.data.gpx_files?.length ?? 0;
 const locationLabel = trail.data.area
   ? `${formatLabel(trail.data.area)} · ${formatLabel(trail.data.region.id)}`
   : formatLabel(trail.data.region.id);
@@ -26,6 +27,13 @@ const locationLabel = trail.data.area
       {cat.label}
     </span>
     <span class="card-meta-right">
+      {
+        gpxCount > 0 && (
+          <span class="gpx-tag" title={`${gpxCount} GPX route(s)`}>
+            GPX ({gpxCount})
+          </span>
+        )
+      }
       {trail.data.facilities?.uplift && <span class="uplift-tag">Uplift</span>}
       {
         rating && (
@@ -79,6 +87,20 @@ const locationLabel = trail.data.area
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
+  }
+
+  .gpx-tag {
+    background: rgba(30, 107, 107, 0.12);
+    color: #1e6b6b;
+    padding: 0.12rem 0.42rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+
+  :global(:root[data-theme='dark']) .gpx-tag {
+    background: rgba(84, 184, 184, 0.16);
+    color: #7cd4d4;
   }
 
   .uplift-tag {

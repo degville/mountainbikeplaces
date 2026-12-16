@@ -4,6 +4,7 @@ import Layout from '../layouts/Layout.astro';
 import OverviewMap from '../components/Map.astro';
 import TrailMap from '../components/TrailMap.astro';
 import ElevationProfile, { type ElevationTransect } from '../components/ElevationProfile.astro';
+import GpxRouteCard from '../components/GpxRouteCard.astro';
 import TrailCard from '../components/TrailCard.astro';
 import TrailDirectory from '../components/TrailDirectory.astro';
 import TrailGrades from '../components/TrailGrades.astro';
@@ -354,6 +355,15 @@ const nearbyTrails = trailEntry ? getNearbyTrails(trailEntry, trails, 4) : [];
                   .join(' · ')}
               </p>
             </div>
+            <nav class="page-jump-nav" aria-label="Page sections">
+              {trailEntry.data.gpx_files && trailEntry.data.gpx_files.length > 0 && (
+                <a href="#gpx-routes">GPX routes</a>
+              )}
+              {trailElevation && <a href="#terrain-profile">Terrain profile</a>}
+              <a href="#details">Trail grades &amp; links</a>
+              <a href="#reviews">Rider reviews</a>
+              {nearbyTrails.length > 0 && <a href="#nearby-places">Nearby places</a>}
+            </nav>
           </div>
         </header>
 
@@ -369,6 +379,30 @@ const nearbyTrails = trailEntry ? getNearbyTrails(trailEntry, trails, 4) : [];
           name={trailEntry.data.name}
         />
 
+        {
+          trailEntry.data.gpx_files && trailEntry.data.gpx_files.length > 0 && (
+            <section id="gpx-routes" class="gpx-strip-section" aria-label="GPX routes">
+              <div class="gpx-strip-head">
+                <h2>GPX routes ({trailEntry.data.gpx_files.length})</h2>
+              </div>
+              <div class="gpx-strip">
+                {trailEntry.data.gpx_files.map((gpx) => (
+                  <GpxRouteCard
+                    label={gpx.label}
+                    url={gpx.url}
+                    description={gpx.description}
+                    distance_km={gpx.distance_km}
+                    elev_gain_m={gpx.elev_gain_m}
+                    min_ele_m={gpx.min_ele_m}
+                    max_ele_m={gpx.max_ele_m}
+                    profile={gpx.profile}
+                  />
+                ))}
+              </div>
+            </section>
+          )
+        }
+
         {trailElevation && (
           <ElevationProfile
             name={trailEntry.data.name}
@@ -376,7 +410,7 @@ const nearbyTrails = trailEntry ? getNearbyTrails(trailEntry, trails, 4) : [];
           />
         )}
 
-        <div class="info-grid">
+        <div id="details" class="info-grid">
           {trailEntry.data.routes && (
             <section class="info-card">
               <h2>Trail grades</h2>
@@ -452,25 +486,6 @@ const nearbyTrails = trailEntry ? getNearbyTrails(trailEntry, trails, 4) : [];
                 </a>
               )}
             </div>
-
-            {trailEntry.data.gpx_files && trailEntry.data.gpx_files.length > 0 && (
-              <div class="gpx-section">
-                <h3>GPX routes</h3>
-                <ul class="gpx-list">
-                  {trailEntry.data.gpx_files.map((gpx) => (
-                    <li>
-                      <a
-                        href={gpx.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {gpx.label} (.gpx) ↗
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
           </section>
 
           {trailFacilities.length > 0 && (
@@ -485,8 +500,32 @@ const nearbyTrails = trailEntry ? getNearbyTrails(trailEntry, trails, 4) : [];
           )}
         </div>
 
+        <section id="reviews" class="trail-reviews">
+          <div class="section-header">
+            <h2>Rider reviews ({trailReviews.length})</h2>
+            {trailReviews.length > 0 && (
+              <a href={trailReviewsUrl(trailEntry)} class="section-link">
+                Dedicated reviews view &rarr;
+              </a>
+            )}
+          </div>
+          {trailReviews.length === 0 ? (
+            <p class="empty-state">
+              No curated reviews yet for {trailEntry.data.name}.{' '}
+              <a href="/contribute#write-review">Why not write your own?</a>
+            </p>
+          ) : (
+            trailReviews.map((review) => (
+              <ReviewBlock
+                review={review}
+                author={authorMap.get(review.data.author.id)}
+              />
+            ))
+          )}
+        </section>
+
         {nearbyTrails.length > 0 && (
-          <section class="nearby-section" aria-label="Nearby places">
+          <section id="nearby-places" class="nearby-section" aria-label="Nearby places">
             <h2>Nearby places</h2>
             <div class="nearby-grid">
               {nearbyTrails.map(({ trail: near, distanceKm }) => (
@@ -513,30 +552,6 @@ const nearbyTrails = trailEntry ? getNearbyTrails(trailEntry, trails, 4) : [];
             </div>
           </section>
         )}
-
-        <section id="reviews" class="trail-reviews">
-          <div class="section-header">
-            <h2>Rider reviews ({trailReviews.length})</h2>
-            {trailReviews.length > 0 && (
-              <a href={trailReviewsUrl(trailEntry)} class="section-link">
-                Dedicated reviews view &rarr;
-              </a>
-            )}
-          </div>
-          {trailReviews.length === 0 ? (
-            <p class="empty-state">
-              No curated reviews yet for {trailEntry.data.name}.{' '}
-              <a href="/contribute#write-review">Why not write your own?</a>
-            </p>
-          ) : (
-            trailReviews.map((review) => (
-              <ReviewBlock
-                review={review}
-                author={authorMap.get(review.data.author.id)}
-              />
-            ))
-          )}
-        </section>
       </article>
     )
   }
@@ -774,7 +789,41 @@ const nearbyTrails = trailEntry ? getNearbyTrails(trailEntry, trails, 4) : [];
   .trail-title-wrap {
     display: flex;
     align-items: flex-start;
+    flex-wrap: wrap;
     gap: 0.9rem;
+  }
+
+  .page-jump-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.4rem;
+    margin-left: auto;
+    max-width: 340px;
+  }
+
+  .page-jump-nav a {
+    font-size: 0.78rem;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.2rem 0.6rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .page-jump-nav a:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  @media (max-width: 720px) {
+    .page-jump-nav {
+      justify-content: flex-start;
+      margin-left: 0;
+      max-width: none;
+    }
   }
 
   .trail-header-pin {
@@ -967,6 +1016,29 @@ const nearbyTrails = trailEntry ? getNearbyTrails(trailEntry, trails, 4) : [];
 
   .nearby-card:hover h3 {
     text-decoration: underline;
+  }
+
+  .gpx-strip-section {
+    margin: -0.75rem 0 1.5rem;
+  }
+
+  .gpx-strip-head h2 {
+    margin: 0 0 0.5rem;
+    font-size: 0.96rem;
+    font-weight: 500;
+  }
+
+  .gpx-strip {
+    display: flex;
+    gap: 0.75rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding-bottom: 0.45rem;
+  }
+
+  .gpx-strip :global(.gpx-card) {
+    flex: 0 0 min(295px, 82vw);
+    scroll-snap-align: start;
   }
 
   .trail-reviews {
