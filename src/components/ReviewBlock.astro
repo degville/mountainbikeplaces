@@ -1,7 +1,6 @@
 ---
 import { render, type CollectionEntry } from 'astro:content';
 import { authorUrl, formatLabel } from '../lib/trails';
-import AuthorAttributes from './AuthorAttributes.astro';
 
 interface Props {
   review: CollectionEntry<'reviews'>;
@@ -10,7 +9,6 @@ interface Props {
 
 const { review, author } = Astro.props;
 const { Content } = await render(review);
-const authorRender = author ? await render(author) : null;
 
 const formattedDate = review.data.date.toLocaleDateString('en-GB', {
   year: 'numeric',
@@ -112,32 +110,6 @@ const images = review.data.images ?? [];
   <div class="review-prose">
     <Content />
   </div>
-
-  {
-    author && (
-      <footer class="author-box">
-        <div class="author-header">
-          <div>
-            <strong>
-              <a href={authorUrl(author.id)}>About {author.data.name}</a>
-            </strong>
-            {author.data.location && (
-              <span class="author-loc"> · {author.data.location}</span>
-            )}
-          </div>
-          <a href={authorUrl(author.id)} class="author-more">
-            All reviews by {author.data.name} &rarr;
-          </a>
-        </div>
-        {authorRender && (
-          <div class="author-bio">
-            <authorRender.Content />
-          </div>
-        )}
-        <AuthorAttributes author={author} />
-      </footer>
-    )
-  }
 </article>
 
 <style>
@@ -306,49 +278,9 @@ const images = review.data.images ?? [];
   .review-prose {
     font-size: 1rem;
     line-height: 1.65;
-    margin-bottom: 1.25rem;
   }
 
-  .author-box {
-    border-top: 1px solid var(--border);
-    padding-top: 1rem;
-    font-size: 0.9rem;
-  }
-
-  .author-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.5rem;
-    margin-bottom: 0.35rem;
-  }
-
-  .author-header a {
-    color: var(--text);
-    text-decoration: none;
-  }
-
-  .author-header a:hover {
-    text-decoration: underline;
-  }
-
-  .author-role,
-  .author-loc {
-    color: var(--muted);
-  }
-
-  .author-more {
-    color: var(--accent) !important;
-    font-weight: 600;
-    font-size: 0.85rem;
-  }
-
-  .author-bio {
-    color: var(--muted);
-  }
-
-  .author-bio :global(p) {
-    margin: 0.25rem 0 0;
+  .review-prose :global(p:last-child) {
+    margin-bottom: 0;
   }
 </style>
