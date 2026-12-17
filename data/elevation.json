@@ -1875,7 +1875,7 @@
       196
     ]
   },
-  "rogate-downhill-bike-park": {
+  "singleton": {
     "spanKm": 6,
     "direction": "W → E",
     "minM": 57,

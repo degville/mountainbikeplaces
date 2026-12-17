@@ -18,6 +18,9 @@ images:
   - src: "/images/reviews/st-leonards-frosty-meadow.jpg"
     alt: "Frost-covered meadow and singletrack overlooking frosted woodland near St Leonards Forest"
     caption: "Crisp winter frost across the open hillside above St Leonards Forest."
+  - src: "/images/reviews/st-leonards-bridleway-gate.jpg"
+    alt: "Mountain bike leaning against a wooden bridleway gate overlooking a frosted Sussex field"
+    caption: "Bridleway gate and signpost overlooking the frosted pasture."
 ---
 A great local West Sussex loop connecting the wooded ridges of **St Leonards Forest** with **Crabtree** and the **Furnace Trail**.
 
